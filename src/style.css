@@ -1,10 +1,12 @@
-/* 导入颜色变量 */
+/* 导入颜色与材质令牌 */
 @import './variables.css';
 /* 导入公共样式 */
 @import './styles/common.css';
 
-/* 全局样式 */
-* {
+/* 全局基础重置 */
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -13,6 +15,7 @@
 /* HTML 根元素样式 */
 html {
   color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
 }
 
 html[data-theme='dark'] {
@@ -24,21 +27,30 @@ html[data-theme='light'] {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
+    'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Roboto', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   background: var(--app-background);
+  background-attachment: fixed;
   color: var(--text-primary);
-  transition: background 0.3s ease, color 0.3s ease;
+  line-height: 1.5;
+  transition: background-color 0.3s var(--ease-standard), color 0.25s var(--ease-standard);
 }
 
-/* Popup 页面特定样式 */
+/* 文本选中高亮与主题色协调 */
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 24%, transparent);
+  color: var(--text-primary);
+}
+
+/* Popup 页面特定尺寸 */
 body.popup {
-  width: 500px;
-  min-width: 500px;
-  min-height: 500px;
+  width: 360px;
+  min-width: 360px;
+  min-height: 280px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -52,7 +64,7 @@ body.popup {
   }
 }
 
-/* 手机端样式 */
+/* 移动端字号基准 */
 @media screen and (max-width: 768px) {
   body {
     font-size: 14px;

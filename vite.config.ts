@@ -10,6 +10,25 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), fixExtension()],
+    server: {
+      proxy: {
+        '/__dev_suggest/google': {
+          target: 'https://www.google.com',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/__dev_suggest\/google/, ''),
+        },
+        '/__dev_suggest/baidu': {
+          target: 'https://www.baidu.com',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/__dev_suggest\/baidu/, ''),
+        },
+        '/__dev_suggest/bing': {
+          target: 'https://api.bing.com',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/__dev_suggest\/bing/, ''),
+        },
+      },
+    },
     css: {
       modules: {
         // CSS Modules 类名生成规则

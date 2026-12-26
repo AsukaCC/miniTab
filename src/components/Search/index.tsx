@@ -6,9 +6,22 @@ import type { RootState } from '../../store/types';
 import { setChooseEngine } from '../../store';
 import type { SearchEngine } from '../../types.ts';
 import { useI18n } from '../../hooks/useI18n';
-import Button from '../Button';
 import { DefaultSearch, Google, Bing, Baidu, CloseIcon } from '../../common/svgIcon';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import {
+  fetchEngineSuggestions,
+  normalizeSearchEngineKey,
+  type SearchEngineKey,
+  type SearchSuggestionItem,
+} from '../../services/searchSuggestions';
+import {
+  clearEngineHistory,
+  getEngineHistoryBucket,
+  mergeHistoryAndSuggestions,
+  recordEngineSearch,
+  removeEngineHistoryItem,
+  type EngineHistoryBucket,
+} from '../../services/searchHistoryStorage';
 
 const searchEngineIconMap: Record<string, React.FC<{ className?: string }>> = {
   default: DefaultSearch,
@@ -17,12 +30,38 @@ const searchEngineIconMap: Record<string, React.FC<{ className?: string }>> = {
   baidu: Baidu,
 };
 
+const DEV_PROXY_BASES = {
+  googleBase: '/__dev_suggest/google',
+  baiduBase: '/__dev_suggest/baidu',
+  bingBase: '/__dev_suggest/bing',
+};
+
+const HistoryClockIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg
+    className={className}
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <circle cx="10" cy="10" r="7.25" stroke="currentColor" strokeWidth="1.6" />
+    <path
+      d="M10 6.2V10.2L12.7 11.9"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 const Search: React.FC = () => {
   const [searchContent, setSearchContent] = useState('');
   const [isMenuVisible, setIsMenuVisible] = useState(false);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [suggestions, setSuggestions] = useState<SearchSuggestionItem[]>([]);
+  const [hasLocalHistory, setHasLocalHistory] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
-  const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
   const dispatch = useDispatch();
   const { t } = useI18n();
   const enginesContainerRef = useRef<HTMLDivElement>(null);
@@ -31,88 +70,154 @@ const Search: React.FC = () => {
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestSeqRef = useRef(0);
+  const latestRemoteItemsRef = useRef<SearchSuggestionItem[]>([]);
   const reducedMotion = useReducedMotion();
 
   const chooseEngine = useSelector((state: RootState) => state.config.chooseEngine);
+  const normalizedEngine = normalizeSearchEngineKey(chooseEngine);
   const isDirectLinkValue = useSelector((state: RootState) => state.config.isDirectLink);
   const isDirectLink = Boolean(
     isDirectLinkValue === true ||
-    (typeof isDirectLinkValue === 'string' && isDirectLinkValue === 'true')
+      (typeof isDirectLinkValue === 'string' && isDirectLinkValue === 'true'),
   );
 
   // 通用搜索函数生成器
-  const createWebSearchFunction = useCallback((url: string, paramKey: string = 'q') => {
-    return (text: string) => {
-      const searchUrl = `${url}${paramKey}=${encodeURIComponent(text)}`;
-      isDirectLink ? (window.location.href = searchUrl) : window.open(searchUrl, '_blank');
-    };
-  }, [isDirectLink]);
+  const createWebSearchFunction = useCallback(
+    (url: string, paramKey: string = 'q') => {
+      return (text: string) => {
+        const searchUrl = `${url}${paramKey}=${encodeURIComponent(text)}`;
+        isDirectLink ? (window.location.href = searchUrl) : window.open(searchUrl, '_blank');
+      };
+    },
+    [isDirectLink],
+  );
 
-  // 通用 chrome.runtime.sendMessage Promise 包装
-  const sendChromeMessage = useCallback(<T,>(type: string, query: string): Promise<{ success: boolean; data?: T; error?: string }> => {
-    if (!chrome?.runtime?.sendMessage) {
-      return Promise.resolve({ success: false, error: 'chrome.runtime.sendMessage 不可用', data: [] as T });
-    }
-    return new Promise((resolve) => {
-      chrome.runtime.sendMessage({ type, query }, (response) => {
-        if (chrome.runtime.lastError) {
-          console.error(`[Search] 发送消息失败:`, chrome.runtime.lastError.message);
-          resolve({ success: false, error: chrome.runtime.lastError.message, data: [] as T });
-        } else {
-          resolve(response || { success: false, data: [] as T });
+  // 请求指定引擎的远端建议与账号历史（优先走扩展后台携带浏览器 Cookie；本地预览模式下回退至 Vite 开发代理）
+  const requestRemoteSuggestions = useCallback(
+    async (engine: SearchEngineKey, query: string): Promise<SearchSuggestionItem[]> => {
+      if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
+        return new Promise((resolve) => {
+          chrome.runtime.sendMessage(
+            {
+              type: 'FETCH_SEARCH_SUGGESTIONS',
+              engine,
+              query,
+            },
+            (response?: {
+              success?: boolean;
+              items?: SearchSuggestionItem[];
+              data?: string[];
+            }) => {
+              if (chrome.runtime.lastError || !response?.success) {
+                resolve([]);
+                return;
+              }
+              if (Array.isArray(response.items)) {
+                resolve(response.items);
+                return;
+              }
+              if (Array.isArray(response.data)) {
+                resolve(
+                  response.data.map((text) => ({
+                    text,
+                    source: 'suggestion' as const,
+                  })),
+                );
+                return;
+              }
+              resolve([]);
+            },
+          );
+        });
+      }
+
+      if (import.meta.env.DEV) {
+        try {
+          return await fetchEngineSuggestions(engine, query, {
+            bases: DEV_PROXY_BASES,
+            includeCredentials: false,
+            timeoutMs: 2600,
+          });
+        } catch {
+          return [];
         }
-      });
-    });
-  }, []);
+      }
 
-  // 清理建议状态
-  const clearSuggestions = useCallback(() => {
+      return [];
+    },
+    [],
+  );
+
+  const closeDropdown = useCallback(() => {
+    requestSeqRef.current += 1;
+    setIsDropdownOpen(false);
     setSuggestions([]);
     setSelectedIndex(-1);
   }, []);
 
-  // 保持输入框焦点
   const maintainFocus = useCallback(() => {
     setTimeout(() => inputRef.current?.focus(), 0);
   }, []);
 
   // 默认搜索引擎搜索函数（带回退）
-  const defaultSearchFunction = useCallback((text: string) => {
-    const fallbackSearch = createWebSearchFunction('https://www.google.com/search?', 'q');
+  const defaultSearchFunction = useCallback(
+    (text: string) => {
+      const fallbackSearch = createWebSearchFunction('https://www.google.com/search?', 'q');
 
-    if (!chrome?.search?.query) {
-      console.warn('[Search] chrome.search API 不可用，使用 Google 搜索');
-      fallbackSearch(text);
-      return;
-    }
+      if (!chrome?.search?.query) {
+        fallbackSearch(text);
+        return;
+      }
 
-    try {
-      console.log('[Search] 使用浏览器默认搜索引擎搜索:', text);
-      chrome.search.query({
-        text,
-        disposition: isDirectLink ? 'CURRENT_TAB' : 'NEW_TAB',
-      }, () => {
-        if (chrome.runtime.lastError) {
-          console.error('[Search] chrome.search.query 错误:', chrome.runtime.lastError.message);
-          fallbackSearch(text);
-        } else {
-          console.log('[Search] 浏览器默认搜索引擎搜索成功');
-        }
-      });
-    } catch (error) {
-      console.error('[Search] 调用 chrome.search.query 时发生异常:', error);
-      fallbackSearch(text);
-    }
-  }, [createWebSearchFunction, isDirectLink]);
+      try {
+        chrome.search.query(
+          {
+            text,
+            disposition: isDirectLink ? 'CURRENT_TAB' : 'NEW_TAB',
+          },
+          () => {
+            if (chrome.runtime.lastError) {
+              fallbackSearch(text);
+            }
+          },
+        );
+      } catch {
+        fallbackSearch(text);
+      }
+    },
+    [createWebSearchFunction, isDirectLink],
+  );
 
   const initialEngines: SearchEngine[] = [
-    { key: 'default', name: t('search_defaultEngine'), favicon: '', searchFunction: defaultSearchFunction },
-    { key: 'google', name: t('engines_google'), favicon: '', searchFunction: createWebSearchFunction('https://www.google.com/search?', 'q') },
-    { key: 'bing', name: t('engines_bing'), favicon: '', searchFunction: createWebSearchFunction('https://www.bing.com/search?', 'q') },
-    { key: 'baidu', name: t('engines_baidu'), favicon: '', searchFunction: createWebSearchFunction('https://www.baidu.com/s?', 'wd') },
+    {
+      key: 'default',
+      name: t('search_defaultEngine'),
+      favicon: '',
+      searchFunction: defaultSearchFunction,
+    },
+    {
+      key: 'google',
+      name: t('engines_google'),
+      favicon: '',
+      searchFunction: createWebSearchFunction('https://www.google.com/search?', 'q'),
+    },
+    {
+      key: 'bing',
+      name: t('engines_bing'),
+      favicon: '',
+      searchFunction: createWebSearchFunction('https://www.bing.com/search?', 'q'),
+    },
+    {
+      key: 'baidu',
+      name: t('engines_baidu'),
+      favicon: '',
+      searchFunction: createWebSearchFunction('https://www.baidu.com/s?', 'wd'),
+    },
   ];
 
-  const currentEngine = initialEngines.find((engine) => engine.key === chooseEngine) || initialEngines[0];
+  const currentEngine =
+    initialEngines.find((engine) => engine.key === chooseEngine) || initialEngines[0];
 
   useLayoutEffect(() => {
     const container = searchContainerRef.current;
@@ -129,7 +234,7 @@ const Search: React.FC = () => {
         ease: 'power3.out',
         force3D: true,
         clearProps: 'transform,opacity,visibility',
-      }
+      },
     );
     return () => {
       tween.kill();
@@ -149,20 +254,21 @@ const Search: React.FC = () => {
         ease: 'power2.out',
         force3D: true,
         clearProps: 'transform,opacity,visibility',
-      }
+      },
     );
     return () => {
       tween.kill();
     };
   }, [isMenuVisible, reducedMotion]);
 
+  const isDropdownVisible = isDropdownOpen && !isMenuVisible && suggestions.length > 0;
+
   useLayoutEffect(() => {
-    if (suggestions.length === 0 || !suggestionsRef.current) return;
+    if (!isDropdownVisible || !suggestionsRef.current) return;
     const list = suggestionsRef.current;
-    const timeline = gsap.timeline();
-    timeline.fromTo(
+    const tween = gsap.fromTo(
       list,
-      { autoAlpha: 0, y: reducedMotion ? 0 : -8 },
+      { autoAlpha: 0, y: reducedMotion ? 0 : -6 },
       {
         autoAlpha: 1,
         y: 0,
@@ -170,32 +276,80 @@ const Search: React.FC = () => {
         ease: 'power2.out',
         force3D: true,
         clearProps: 'transform,opacity,visibility',
-      }
+      },
     );
-    if (!reducedMotion) {
-      timeline.fromTo(
-        list.children,
-        { autoAlpha: 0, y: -4 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.16,
-          stagger: 0.025,
-          ease: 'power1.out',
-          clearProps: 'transform,opacity,visibility',
-        },
-        '-=0.08'
-      );
-    }
     return () => {
-      timeline.kill();
+      tween.kill();
     };
-  }, [suggestions.length, reducedMotion]);
+  }, [isDropdownVisible, normalizedEngine, reducedMotion]);
+
+  const applyMergedSuggestions = useCallback(
+    (query: string, bucket: EngineHistoryBucket, remoteItems: SearchSuggestionItem[]) => {
+      setHasLocalHistory(bucket.entries.length > 0);
+      const merged = mergeHistoryAndSuggestions({
+        query,
+        bucket,
+        remoteItems,
+        limit: 8,
+      });
+      setSuggestions(merged);
+      setSelectedIndex((prev) => (prev >= merged.length ? -1 : prev));
+    },
+    [],
+  );
+
+  // 当下拉激活、输入内容变化或搜索引擎切换时，即时匹配本地历史并异步拉取对应引擎的账号历史与联想
+  useEffect(() => {
+    if (!isDropdownOpen) {
+      return;
+    }
+
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    const seq = ++requestSeqRef.current;
+    const currentQuery = searchContent;
+    const currentEngineKey = normalizedEngine;
+    latestRemoteItemsRef.current = [];
+    setSelectedIndex(-1);
+
+    // 1. 零延迟回显当前引擎的本地匹配历史
+    void getEngineHistoryBucket(currentEngineKey).then((bucket) => {
+      if (seq !== requestSeqRef.current) return;
+      applyMergedSuggestions(currentQuery, bucket, []);
+    });
+
+    // 2. 防抖请求所选搜索引擎的账号云端历史与实时联想（空输入聚焦时 60ms 快速拉取，输入时 220ms 防抖）
+    const delayMs = currentQuery.trim() ? 220 : 60;
+    debounceTimerRef.current = setTimeout(async () => {
+      const [remoteItems, latestBucket] = await Promise.all([
+        requestRemoteSuggestions(currentEngineKey, currentQuery),
+        getEngineHistoryBucket(currentEngineKey),
+      ]);
+      if (seq !== requestSeqRef.current) return;
+      latestRemoteItemsRef.current = remoteItems;
+      applyMergedSuggestions(currentQuery, latestBucket, remoteItems);
+    }, delayMs);
+
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, [
+    isDropdownOpen,
+    searchContent,
+    normalizedEngine,
+    requestRemoteSuggestions,
+    applyMergedSuggestions,
+  ]);
 
   const handleEngineChange = (key: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
     dispatch(setChooseEngine(key));
     setIsMenuVisible(false);
+    setIsDropdownOpen(true);
     maintainFocus();
   };
 
@@ -205,111 +359,87 @@ const Search: React.FC = () => {
     maintainFocus();
   };
 
-  const handleClear = () => {
+  const handleClearInput = () => {
     setSearchContent('');
-    clearSuggestions();
+    setIsDropdownOpen(true);
+    setSelectedIndex(-1);
+    maintainFocus();
   };
 
-  // 获取搜索建议
-  const fetchSuggestions = useCallback(async (query: string, engineKey: string) => {
-    if (!query.trim()) {
-      setSuggestions([]);
-      return;
-    }
+  const handleRemoveHistory = useCallback(
+    async (item: SearchSuggestionItem, e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const updatedBucket = await removeEngineHistoryItem(normalizedEngine, item.text);
+      applyMergedSuggestions(searchContent, updatedBucket, latestRemoteItemsRef.current);
+      maintainFocus();
+    },
+    [normalizedEngine, searchContent, applyMergedSuggestions, maintainFocus],
+  );
 
-    console.log('[Search] 获取搜索建议 - 引擎:', engineKey, '查询:', query);
-    setIsLoadingSuggestions(true);
-    try {
-      let messageType = 'FETCH_GOOGLE_SUGGESTIONS';
+  const handleClearEngineHistory = useCallback(
+    async (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const updatedBucket = await clearEngineHistory(normalizedEngine);
+      applyMergedSuggestions(searchContent, updatedBucket, latestRemoteItemsRef.current);
+      maintainFocus();
+    },
+    [normalizedEngine, searchContent, applyMergedSuggestions, maintainFocus],
+  );
 
-      if (engineKey === 'bing') {
-        messageType = 'FETCH_BING_SUGGESTIONS';
-      }
-      // 'baidu' 和 'default' 都使用 Google 建议
+  // 执行搜索并写入当前搜索引擎历史记录
+  const performSearch = useCallback(
+    (query: string) => {
+      const trimmedQuery = query.trim();
+      if (!trimmedQuery || !currentEngine) return;
 
-      const response = await sendChromeMessage<string[]>(messageType, query);
+      setSearchContent(trimmedQuery);
+      closeDropdown();
+      void recordEngineSearch(normalizedEngine, trimmedQuery);
+      currentEngine.searchFunction(trimmedQuery);
+    },
+    [currentEngine, closeDropdown, normalizedEngine],
+  );
 
-      if (response.success && response.data) {
-        const finalSuggestions = response.data.slice(0, 8);
-        console.log(`[Search] ${engineKey} 搜索建议获取成功，返回 ${finalSuggestions.length} 条建议`);
-        setSuggestions(finalSuggestions);
-      } else {
-        console.warn(`[Search] ${engineKey} 搜索建议请求失败:`, response.error);
-        setSuggestions([]);
-      }
-    } catch (error) {
-      console.error('[Search] 获取搜索建议失败:', error);
-      setSuggestions([]);
-    } finally {
-      setIsLoadingSuggestions(false);
-    }
-  }, [sendChromeMessage]);
-
-  // 防抖处理搜索建议
-  useEffect(() => {
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
-
-    if (!searchContent.trim()) {
-      clearSuggestions();
-      return;
-    }
-
-    clearSuggestions();
-    debounceTimerRef.current = setTimeout(() => {
-      fetchSuggestions(searchContent, chooseEngine);
-    }, 300);
-
-    return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-    };
-  }, [searchContent, chooseEngine, fetchSuggestions, clearSuggestions]);
-
-  // 执行搜索
-  const performSearch = useCallback((query: string) => {
-    const trimmedQuery = query.trim();
-    if (!trimmedQuery || !currentEngine) return;
-
-    setSearchContent(trimmedQuery);
-    clearSuggestions();
-    currentEngine.searchFunction(trimmedQuery);
-  }, [currentEngine, clearSuggestions]);
-
-  // 处理建议项点击
   const handleSuggestionClick = (suggestion: string, e?: React.MouseEvent) => {
     e?.preventDefault();
     e?.stopPropagation();
     performSearch(suggestion);
   };
 
-  // 键盘导航处理
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       e.stopPropagation();
 
-      const query = searchContent.trim();
-      if (!query) {
-        console.log('[Search] 搜索内容为空，跳过搜索');
-        return;
-      }
-
-      // 如果有选中的建议，使用建议；否则使用当前输入
-      const searchQuery = suggestions.length > 0 && selectedIndex >= 0 && selectedIndex < suggestions.length
-        ? suggestions[selectedIndex].trim()
-        : query;
+      const selectedItem =
+        isDropdownVisible && selectedIndex >= 0 && selectedIndex < suggestions.length
+          ? suggestions[selectedIndex]
+          : undefined;
+      const searchQuery = selectedItem ? selectedItem.text.trim() : searchContent.trim();
 
       if (searchQuery) {
-        console.log('[Search] 执行搜索:', searchQuery);
         performSearch(searchQuery);
       }
       return;
     }
 
-    if (suggestions.length === 0) return;
+    if (e.key === 'Escape') {
+      if (isDropdownVisible || isMenuVisible) {
+        e.preventDefault();
+        setIsMenuVisible(false);
+        closeDropdown();
+      }
+      return;
+    }
+
+    if (!isDropdownVisible) {
+      if (e.key === 'ArrowDown') {
+        setIsDropdownOpen(true);
+      }
+      return;
+    }
 
     switch (e.key) {
       case 'ArrowDown':
@@ -320,41 +450,28 @@ const Search: React.FC = () => {
         e.preventDefault();
         setSelectedIndex((prev) => (prev > 0 ? prev - 1 : -1));
         break;
-      case 'Escape':
-        e.preventDefault();
-        clearSuggestions();
-        break;
     }
   };
 
-  // 处理失去焦点时关闭菜单和建议列表
+  // 点击外部区域时收起菜单与建议浮层
   useEffect(() => {
-    if (!isMenuVisible && suggestions.length === 0) return;
+    if (!isMenuVisible && !isDropdownOpen) return;
 
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
-      if (
-        enginesContainerRef.current?.contains(target) ||
-        inputRef.current?.contains(target) ||
-        suggestionsRef.current?.contains(target)
-      ) {
+      if (searchContainerRef.current?.contains(target)) {
         return;
       }
-
       setIsMenuVisible(false);
-      clearSuggestions();
+      closeDropdown();
     };
 
-    setTimeout(() => {
-      document.addEventListener('mousedown', handleClickOutside);
-    }, 0);
-
+    document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [isMenuVisible, suggestions.length, clearSuggestions]);
+  }, [isMenuVisible, isDropdownOpen, closeDropdown]);
 
-  // 渲染引擎图标
   const renderEngineIcon = (engine: SearchEngine, className?: string) => {
     const IconComponent = searchEngineIconMap[engine.key];
     if (IconComponent) {
@@ -363,23 +480,44 @@ const Search: React.FC = () => {
     return null;
   };
 
+  const isZeroPrefixMode = searchContent.trim().length === 0;
+  const hasAnyHistoryInList = suggestions.some(
+    (item) => item.source === 'local_history' || item.source === 'account_history',
+  );
+
   return (
-    <div ref={searchContainerRef} className={styles.searchContainer}>
+    <div
+      ref={searchContainerRef}
+      className={`${styles.searchContainer} ${
+        isMenuVisible || isDropdownVisible ? styles.menuOpen : ''
+      }`}
+    >
       {/* 搜索引擎选择器 */}
       <div className={styles.enginesContainer} ref={enginesContainerRef}>
-        <div className={styles.currentEngine} onClick={toggleMenu} onMouseDown={(e) => e.preventDefault()}>
+        <div
+          className={`${styles.currentEngine} ${isMenuVisible ? styles.currentEngineActive : ''}`}
+          onClick={toggleMenu}
+          onMouseDown={(e) => e.preventDefault()}
+          title={currentEngine?.name}
+        >
           {renderEngineIcon(currentEngine!)}
         </div>
 
         {isMenuVisible && (
-          <div ref={enginesListRef} className={styles.enginesList} onMouseDown={(e) => e.preventDefault()}>
+          <div
+            ref={enginesListRef}
+            className={styles.enginesList}
+            onMouseDown={(e) => e.preventDefault()}
+          >
             {initialEngines.map((engine) => (
               <div
                 key={engine.key}
-                className={`${styles.engineItem} ${engine.key === chooseEngine ? styles.selected : ''
-                  }`}
+                className={`${styles.engineItem} ${
+                  engine.key === chooseEngine ? styles.selected : ''
+                }`}
                 onClick={(e) => handleEngineChange(engine.key, e)}
-                onMouseDown={(e) => e.preventDefault()}>
+                onMouseDown={(e) => e.preventDefault()}
+              >
                 {renderEngineIcon(engine)}
                 <span>{engine.name}</span>
               </div>
@@ -397,45 +535,108 @@ const Search: React.FC = () => {
           type="text"
           placeholder={t('search_placeholder')}
           value={searchContent}
-          onChange={(e) => setSearchContent(e.target.value)}
+          onFocus={() => {
+            setIsMenuVisible(false);
+            setIsDropdownOpen(true);
+          }}
+          onClick={() => {
+            if (!isDropdownOpen) {
+              setIsDropdownOpen(true);
+            }
+          }}
+          onChange={(e) => {
+            setSearchContent(e.target.value);
+            setIsDropdownOpen(true);
+          }}
           onKeyDown={handleKeyDown}
+          autoComplete="off"
         />
         {searchContent && (
-          <Button
-            variant="primary"
-            iconOnly
-            size="small"
-            onClick={handleClear}
+          <button
+            onClick={handleClearInput}
+            onMouseDown={(e) => e.preventDefault()}
             aria-label={t('search_clearSearch')}
             type="button"
-            className={styles.clearButton}>
+            className={styles.clearButton}
+          >
             <CloseIcon className={styles.clearIcon} />
-          </Button>
-        )}
-
-        {/* 搜索建议列表 */}
-        {suggestions.length > 0 && (
-          <div className={styles.suggestionsList} ref={suggestionsRef}>
-            {isLoadingSuggestions && (
-              <div className={styles.suggestionItem}>
-                <span>{t('search_loading')}</span>
-              </div>
-            )}
-            {!isLoadingSuggestions &&
-              suggestions.map((suggestion, index) => (
-                <div
-                  key={index}
-                  className={`${styles.suggestionItem} ${index === selectedIndex ? styles.selected : ''
-                    }`}
-                  onClick={(e) => handleSuggestionClick(suggestion, e)}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onMouseEnter={() => setSelectedIndex(index)}>
-                  <span className={styles.suggestionText}>{suggestion}</span>
-                </div>
-              ))}
-          </div>
+          </button>
         )}
       </div>
+
+      {/* 搜索历史与实时联想浮层 — 与搜索胶囊完整等宽对齐 */}
+      {isDropdownVisible && (
+        <div className={styles.suggestionsList} ref={suggestionsRef} role="listbox">
+          {isZeroPrefixMode && hasAnyHistoryInList && (
+            <div className={styles.suggestionsHeader} onMouseDown={(e) => e.preventDefault()}>
+              <span className={styles.suggestionsHeaderTitle}>
+                {t('search_recentSearches')} · {currentEngine?.name}
+              </span>
+              {hasLocalHistory && (
+                <button
+                  type="button"
+                  className={styles.clearHistoryButton}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={handleClearEngineHistory}
+                >
+                  {t('search_clearHistory')}
+                </button>
+              )}
+            </div>
+          )}
+
+          {suggestions.map((item, index) => {
+            const isHistory =
+              item.source === 'local_history' || item.source === 'account_history';
+            const isAccountHistory = item.source === 'account_history';
+
+            return (
+              <div
+                key={`${item.source}-${item.text}-${index}`}
+                role="option"
+                aria-selected={index === selectedIndex}
+                className={`${styles.suggestionItem} ${
+                  index === selectedIndex ? styles.selected : ''
+                }`}
+                onClick={(e) => handleSuggestionClick(item.text, e)}
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => setSelectedIndex(index)}
+              >
+                {isHistory ? (
+                  <HistoryClockIcon className={styles.historyIcon} />
+                ) : (
+                  <DefaultSearch className={styles.suggestionIcon} />
+                )}
+                <span className={styles.suggestionText}>{item.text}</span>
+
+                {isAccountHistory && (
+                  <span className={styles.accountBadge}>{t('search_accountHistoryBadge')}</span>
+                )}
+
+                {isHistory && (
+                  <button
+                    type="button"
+                    className={styles.removeHistoryButton}
+                    aria-label={`${t('search_removeHistoryItem')} ${item.text}`}
+                    title={t('search_removeHistoryItem')}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => void handleRemoveHistory(item, e)}
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path
+                        d="M11.5 4.5L4.5 11.5M4.5 4.5l7 7"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

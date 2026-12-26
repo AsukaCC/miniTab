@@ -287,10 +287,10 @@ try {
     throw new Error(`Settings page transition did not settle: ${JSON.stringify(result)}`);
   }
   if (
-    result.librarySiteCount !== 53 ||
-    result.libraryIconCount !== 53 ||
+    result.librarySiteCount !== 54 ||
+    result.libraryIconCount !== 54 ||
     result.filteredSiteCount !== 1 ||
-    JSON.stringify(result.categorySiteCounts) !== JSON.stringify([53, 23, 5, 7, 9, 9]) ||
+    JSON.stringify(result.categorySiteCounts) !== JSON.stringify([54, 23, 5, 7, 10, 9]) ||
     result.groupedSiteCount !== 9 ||
     result.maxFilteredCardHeight > 55 ||
     !result.copilotAdded ||

@@ -74,7 +74,7 @@
     "message": "Reset to default list?"
   },
   "settings_navBarEmpty": {
-    "message": "No websites yet. Click \"Add Website\" button in the top right corner to add a new website"
+    "message": "No websites yet. Add from the library or click \"+ Add\"."
   },
   "settings_reset": {
     "message": "Reset"
@@ -122,19 +122,19 @@
     "message": "Show bottom nav bar"
   },
   "settings_navBarVisibleDesc": {
-    "message": "Show or hide bottom nav bar"
+    "message": "Toggle bottom nav bar"
   },
   "settings_navBarThemeColor": {
     "message": "Icon Theme Color"
   },
   "settings_navBarThemeColorDesc": {
-    "message": "Customize the color of bottom navigation bar icons"
+    "message": "Icon accent color"
   },
   "settings_navBarItemGap": {
     "message": "Layout Spacing"
   },
   "settings_navBarItemGapDesc": {
-    "message": "Adjust spacing between icons"
+    "message": "Space between icons"
   },
   "settings_navBarIconSize": {
     "message": "Icon Size"
@@ -155,7 +155,7 @@
     "message": "Built-in Website Library"
   },
   "settings_aiWebsiteLibraryDesc": {
-    "message": "Common domestic and international websites with icons bundled into the extension."
+    "message": "Popular sites with built-in icons"
   },
   "settings_searchAiWebsites": {
     "message": "Search built-in websites"
@@ -241,6 +241,18 @@
   "search_loading": {
     "message": "Loading..."
   },
+  "search_recentSearches": {
+    "message": "Recent Searches"
+  },
+  "search_clearHistory": {
+    "message": "Clear"
+  },
+  "search_removeHistoryItem": {
+    "message": "Remove from history"
+  },
+  "search_accountHistoryBadge": {
+    "message": "Account"
+  },
   "search_defaultEngine": {
     "message": "Default"
   },
@@ -281,7 +293,7 @@
     "message": "Configuration sync"
   },
   "popup_syncDescription": {
-    "message": "Sync current settings across devices; keep history on this device"
+    "message": "Cross-device sync & local history"
   },
   "popup_loginSubtitle": {
     "message": "Sign in with your Google account to sync your data"
@@ -531,7 +543,7 @@
     "message": "Chrome Sync"
   },
   "popup_syncStorageReady": {
-    "message": "Sync storage available ($bytes$ bytes used)",
+    "message": "Sync ready ($bytes$ B used)",
     "placeholders": {
       "bytes": {
         "content": "$1"
@@ -539,12 +551,12 @@
     }
   },
   "popup_syncStorageUnavailable": {
-    "message": "Sync storage unavailable"
+    "message": "Sync unavailable"
   },
   "popup_checkingSyncStorage": {
-    "message": "Checking sync storage..."
+    "message": "Checking sync..."
   },
   "popup_syncManagedByChrome": {
-    "message": "Cross-device transfer is controlled by the account sync setting in Chrome."
+    "message": "Controlled by Chrome account sync."
   }
 }

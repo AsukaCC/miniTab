@@ -51,6 +51,7 @@ const hostPermissions = new Set(manifest.host_permissions ?? []);
 for (const requiredHost of [
   'https://www.google.com/*',
   'https://api.bing.com/*',
+  'https://www.baidu.com/*',
 ]) {
   if (!hostPermissions.has(requiredHost)) {
     errors.push(`required host permission is missing: ${requiredHost}`);

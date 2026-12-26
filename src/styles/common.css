@@ -1,13 +1,11 @@
 /* ============================================
-   公共样式库
-   提取自各组件，统一管理公共样式
+   公共样式库 — Apple Liquid Glass 统一组件基础
    ============================================ */
 
 /* ============================================
    动画定义
    ============================================ */
 
-/* 淡入动画 */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -17,31 +15,28 @@
   }
 }
 
-/* 滑入动画（从下往上） */
 @keyframes slideIn {
   from {
     opacity: 0;
-    transform: translate(-50%, -45%);
+    transform: translate(-50%, -47%) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) scale(1);
   }
 }
 
-/* 滑下动画（从上往下） */
 @keyframes slideDown {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(-6px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
-/* 旋转动画（用于 spinner） */
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -52,87 +47,76 @@
    遮罩层（Overlay）
    ============================================ */
 
-/* 基础遮罩层 */
 .common-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  inset: 0;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 800;
-  animation: fadeIn 0.3s ease;
+  animation: fadeIn 0.24s var(--ease-standard);
 }
 
-/* 浅色遮罩层 */
 .common-overlay-light {
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(15, 23, 42, 0.22);
 }
 
-/* 深色遮罩层 */
 .common-overlay-dark {
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(4, 6, 12, 0.62);
 }
 
 /* ============================================
-   弹窗（Modal）
+   弹窗（Modal — Liquid Glass Sheet）
    ============================================ */
 
-/* 基础弹窗容器 */
 .common-modal {
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: var(--glass-bg-strong);
+  background: var(--glass-panel-bg);
   border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur-strong));
-  -webkit-backdrop-filter: blur(var(--glass-blur-strong));
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-shadow-elevated), var(--glass-highlight);
+  backdrop-filter: var(--glass-filter-strong);
+  -webkit-backdrop-filter: var(--glass-filter-strong);
   z-index: 1000;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideIn 0.32s var(--ease-spring);
 }
 
-/* 弹窗头部 */
 .common-modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--glass-border);
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border-color-light);
   flex-shrink: 0;
   background: transparent;
 }
 
-/* 弹窗标题 */
 .common-modal-title {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
-/* 弹窗内容区域 */
 .common-modal-content {
   flex: 1;
   overflow-y: auto;
-  padding: 24px;
+  padding: 20px 24px 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   min-height: 0;
 }
 
-/* 弹窗内容区域滚动条样式 */
 .common-modal-content::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 
 .common-modal-content::-webkit-scrollbar-track {
@@ -141,7 +125,7 @@
 
 .common-modal-content::-webkit-scrollbar-thumb {
   background: var(--border-color);
-  border-radius: 4px;
+  border-radius: var(--radius-full);
 }
 
 .common-modal-content::-webkit-scrollbar-thumb:hover {
@@ -149,23 +133,118 @@
 }
 
 /* ============================================
+   设置项卡片（Setting Card — 标准内容层材质）
+   统一替代原先散落在 6 个模块中的重复卡片样式
+   ============================================ */
+
+.common-setting-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--surface-shadow);
+  transition:
+    background-color 0.22s var(--ease-standard),
+    border-color 0.22s var(--ease-standard),
+    box-shadow 0.22s var(--ease-standard),
+    transform 0.22s var(--ease-spring);
+  z-index: 1;
+}
+
+.common-setting-card:hover {
+  background: var(--surface-card-hover);
+  border-color: var(--surface-border-hover);
+  box-shadow: var(--surface-shadow-hover);
+}
+
+.common-setting-card-interactive {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.common-setting-card-interactive:hover {
+  transform: translateY(-1px);
+}
+
+.common-setting-card-interactive:active {
+  transform: translateY(0) scale(0.992);
+}
+
+.common-setting-card-interactive:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.common-setting-label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  cursor: inherit;
+}
+
+.common-setting-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.common-setting-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.common-setting-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  transition:
+    transform 0.22s var(--ease-spring),
+    color 0.2s var(--ease-standard);
+}
+
+.common-setting-card-interactive:hover .common-setting-chevron {
+  color: var(--text-primary);
+  transform: translateX(2px);
+}
+
+/* ============================================
    按钮（Button）- 功能分类
    ============================================ */
 
-/* 基础按钮样式 */
 .common-button-base {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background-color 0.2s var(--ease-standard),
+    border-color 0.2s var(--ease-standard),
+    color 0.2s var(--ease-standard),
+    box-shadow 0.2s var(--ease-standard),
+    transform 0.2s var(--ease-spring);
   white-space: nowrap;
   outline: none;
   font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .common-button-base:focus-visible {
@@ -179,81 +258,65 @@
   transform: none !important;
 }
 
-/* 主要功能按钮（Primary Action Button） */
 .common-button-primary {
   background: var(--button-primary-bg, var(--theme-color, var(--color-primary)));
   color: var(--button-primary-text, var(--text-inverse));
-  box-shadow: 0 1px 3px var(--button-shadow, rgba(0, 0, 0, 0.1));
+  box-shadow:
+    0 2px 8px var(--button-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .common-button-primary:hover:not(:disabled) {
-  background: var(--button-primary-hover-bg, var(--color-primary-dark)) !important;
+  background: var(--button-primary-hover-bg, var(--color-primary-hover)) !important;
   color: var(--button-primary-hover-text, var(--text-inverse)) !important;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px var(--button-hover-shadow, rgba(0, 0, 0, 0.2));
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 16px var(--button-hover-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .common-button-primary:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 1px 3px var(--button-shadow, rgba(0, 0, 0, 0.1));
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 1px 4px var(--button-shadow);
 }
 
-/* 危险操作按钮（Danger Action Button） */
 .common-button-danger {
-  background: rgba(244, 67, 54, 0.08);
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
   color: var(--color-error);
-  border: 1px solid rgba(244, 67, 54, 0.25);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  border-color: color-mix(in srgb, var(--color-error) 24%, transparent);
 }
 
 .common-button-danger:hover:not(:disabled) {
-  background: rgba(244, 67, 54, 0.2);
-  border-color: rgba(244, 67, 54, 0.5);
+  background: color-mix(in srgb, var(--color-error) 18%, transparent);
+  border-color: color-mix(in srgb, var(--color-error) 40%, transparent);
   transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(244, 67, 54, 0.2);
 }
 
 .common-button-danger:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transform: translateY(0) scale(0.98);
 }
 
-/* 信息操作按钮（Info Action Button） */
-.common-button-info {
-  background: rgba(33, 150, 243, 0.08);
-  color: var(--color-info, #2196f3);
-  border: 1px solid rgba(33, 150, 243, 0.25);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-}
-
-.common-button-info:hover:not(:disabled) {
-  background: rgba(33, 150, 243, 0.2);
-  border-color: rgba(33, 150, 243, 0.5);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(33, 150, 243, 0.2);
-}
-
-.common-button-info:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-}
-
-/* 次要功能按钮（Secondary Action Button） */
+.common-button-info,
 .common-button-secondary {
-  background: var(--glass-bg);
-  color: var(--text-secondary);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-}
-
-.common-button-secondary:hover:not(:disabled) {
-  background: var(--glass-bg-strong);
+  background: var(--surface-card);
   color: var(--text-primary);
-  border-color: var(--border-color-dark);
+  border-color: var(--surface-border);
+  box-shadow: var(--surface-shadow);
 }
 
-/* 图标按钮（Icon Button） */
+.common-button-info:hover:not(:disabled),
+.common-button-secondary:hover:not(:disabled) {
+  background: var(--surface-card-hover);
+  border-color: var(--surface-border-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--surface-shadow-hover);
+}
+
+.common-button-info:active:not(:disabled),
+.common-button-secondary:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
 .common-button-icon {
   width: 32px;
   height: 32px;
@@ -265,50 +328,51 @@
 }
 
 .common-button-icon:hover:not(:disabled) {
-  background: var(--glass-bg);
+  background: var(--surface-inset-hover);
   color: var(--text-primary);
 }
 
-/* 关闭按钮（Close Button） */
 .common-button-close {
   width: 32px;
   height: 32px;
-  border: none;
-  background: transparent;
+  border: 1px solid transparent;
+  background: var(--surface-inset);
   border-radius: 50%;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background-color 0.2s var(--ease-standard),
+    color 0.2s var(--ease-standard),
+    transform 0.25s var(--ease-spring);
   color: var(--text-secondary);
   padding: 0;
 }
 
 .common-button-close:hover:not(:disabled) {
-  background: var(--glass-bg);
+  background: var(--surface-inset-hover);
   color: var(--text-primary);
-  transform: rotate(90deg);
+  transform: scale(1.05);
 }
 
 .common-button-close:active:not(:disabled) {
-  transform: rotate(90deg) scale(0.92);
+  transform: scale(0.94);
 }
 
-/* 刷新按钮（Refresh Button） */
 .common-button-refresh {
-  background: var(--glass-bg);
+  background: var(--surface-card);
   color: var(--text-secondary);
-  border: 1px solid var(--glass-border);
-  border-radius: 6px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
   width: 32px;
   height: 32px;
 }
 
 .common-button-refresh:hover:not(:disabled) {
-  background: var(--glass-bg-strong);
+  background: var(--surface-card-hover);
   color: var(--text-primary);
-  border-color: var(--border-color-dark);
+  border-color: var(--surface-border-hover);
   transform: rotate(180deg);
 }
 
@@ -316,7 +380,6 @@
    加载状态（Loading）
    ============================================ */
 
-/* 基础加载动画（Spinner） */
 .common-spinner {
   display: inline-block;
   width: 16px;
@@ -328,42 +391,37 @@
   flex-shrink: 0;
 }
 
-/* 小尺寸 Spinner */
 .common-spinner-small {
   width: 14px;
   height: 14px;
   border-width: 2px;
 }
 
-/* 大尺寸 Spinner */
 .common-spinner-large {
   width: 18px;
   height: 18px;
   border-width: 2px;
 }
 
-/* 危险按钮的 Spinner */
 .common-spinner-danger {
-  border-color: rgba(244, 67, 54, 0.2);
+  border-color: color-mix(in srgb, var(--color-error) 24%, transparent);
   border-top-color: var(--color-error);
 }
 
-/* 信息按钮的 Spinner */
 .common-spinner-info {
-  border-color: rgba(33, 150, 243, 0.2);
-  border-top-color: var(--color-info, #2196f3);
+  border-color: var(--border-color);
+  border-top-color: var(--color-primary);
 }
 
 /* ============================================
    按钮尺寸（Button Sizes）
    ============================================ */
 
-/* 小尺寸按钮 */
 .common-button-size-small {
   padding: 6px 12px;
   font-size: 12px;
   height: 32px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .common-button-size-small.common-button-icon {
@@ -371,7 +429,6 @@
   height: 28px;
 }
 
-/* 中等尺寸按钮（默认） */
 .common-button-size-medium {
   padding: var(--spacing-sm) var(--spacing-md);
   font-size: 14px;
@@ -383,10 +440,9 @@
   height: 32px;
 }
 
-/* 大尺寸按钮 */
 .common-button-size-large {
-  padding: var(--spacing-md) var(--spacing-lg);
-  font-size: 16px;
+  padding: 12px var(--spacing-lg);
+  font-size: 15px;
   height: 44px;
 }
 
@@ -400,6 +456,19 @@
    ============================================ */
 
 @media screen and (max-width: 768px) {
+  .common-setting-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+
+  .common-setting-title {
+    font-size: 14px;
+  }
+
+  .common-setting-desc {
+    font-size: 12px;
+  }
+
   .common-button-base {
     font-size: 13px;
   }
@@ -417,19 +486,19 @@
   }
 
   .common-button-size-large {
-    padding: var(--spacing-md) var(--spacing-lg);
-    font-size: 15px;
+    padding: 10px var(--spacing-lg);
+    font-size: 14px;
     height: 40px;
   }
 
   .common-modal {
-    width: 95%;
+    width: 94%;
     max-height: 90vh;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
   }
 
   .common-modal-header {
-    padding: 16px 20px;
+    padding: 16px 18px;
   }
 
   .common-modal-title {
@@ -437,7 +506,7 @@
   }
 
   .common-modal-content {
-    padding: 20px;
-    gap: 16px;
+    padding: 18px;
+    gap: 14px;
   }
 }

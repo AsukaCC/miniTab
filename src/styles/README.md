@@ -37,14 +37,22 @@
 - `.common-modal-title` - 弹窗标题
 - `.common-modal-content` - 弹窗内容区域
 
-#### 4. 加载状态（Loading）
+#### 4. 设置项卡片（Setting Cards）
+- `.common-setting-card` - 标准设置项卡片容器（内容层标准材质，自适应亮/暗色与高对比度模式）
+- `.common-setting-card-interactive` - 可点击跳转子页面的交互态卡片
+- `.common-setting-label` - 设置项标题与描述纵向包裹容器
+- `.common-setting-title` - 设置项主标题
+- `.common-setting-desc` - 设置项辅助说明文字
+- `.common-setting-chevron` - 子页面导航箭头指示容器
+
+#### 5. 加载状态（Loading）
 - `.common-spinner` - 基础加载动画
 - `.common-spinner-small` - 小尺寸 Spinner
 - `.common-spinner-large` - 大尺寸 Spinner
 - `.common-spinner-danger` - 危险按钮的 Spinner
 - `.common-spinner-info` - 信息按钮的 Spinner
 
-#### 5. 动画（Animations）
+#### 6. 动画（Animations）
 - `@keyframes fadeIn` - 淡入动画
 - `@keyframes slideIn` - 滑入动画（从下往上）
 - `@keyframes slideDown` - 滑下动画（从上往下）

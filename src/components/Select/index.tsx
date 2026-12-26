@@ -112,16 +112,18 @@ const Select: React.FC<SelectProps> = ({
         <span className={styles.selectValue}>{selectedOption?.label || value}</span>
         <svg
           className={`${styles.selectIcon} ${isOpen ? styles.iconRotate : ''}`}
-          width="12"
-          height="12"
-          viewBox="0 0 12 12"
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true">
           <path
-            d="M6 9L1 4H11L6 9Z"
-            fill="currentColor"
-            fillOpacity="0.6"
+            d="M3.5 5.25L7 8.75L10.5 5.25"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       </div>

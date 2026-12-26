@@ -1,14 +1,17 @@
+/* ============================================
+   BottomNavBar — Apple Liquid Glass 悬浮 Dock
+   ============================================ */
+
 .nav {
   position: fixed;
-  bottom: 0;
+  bottom: 18px;
   left: 50%;
   z-index: 20;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: var(--spacing-md) calc(var(--spacing-lg) + 8px);
   width: auto;
-  max-width: 75%;
+  max-width: min(78vw, 920px);
   transform: translateX(-50%);
   box-sizing: border-box;
   pointer-events: none;
@@ -16,6 +19,7 @@
   --item-gap: 2px;
 }
 
+/* 底部导航视口（无外层背景框，仅承载图标与边缘渐隐遮罩） */
 .fadeViewport {
   position: relative;
   width: 100%;
@@ -23,11 +27,11 @@
 }
 
 .scrollContainer {
-  --fade-size: 26px;
-  --link-size: calc(var(--item-width) * 0.9);
-  --icon-size: calc(var(--link-size) * 0.5455);
-  --lift-space: calc(var(--link-size) * 0.218);
-  --hover-lift: calc(var(--link-size) * -0.0818);
+  --fade-size: 24px;
+  --link-size: calc(var(--item-width) * 0.86);
+  --icon-size: calc(var(--link-size) * 0.54);
+  --lift-space: calc(var(--link-size) * 0.16);
+  --hover-lift: calc(var(--link-size) * -0.11);
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
@@ -61,29 +65,6 @@
   );
 }
 
-@supports not ((-webkit-mask-image: linear-gradient(to right, #000, transparent)) or (mask-image: linear-gradient(to right, #000, transparent))) {
-  .fadeViewport[data-fade='true']::before,
-  .fadeViewport[data-fade='true']::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 26px;
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  .fadeViewport[data-fade='true']::before {
-    left: 0;
-    background: linear-gradient(to right, var(--bg-primary, #ffffff), rgba(255, 255, 255, 0));
-  }
-
-  .fadeViewport[data-fade='true']::after {
-    right: 0;
-    background: linear-gradient(to left, var(--bg-primary, #ffffff), rgba(255, 255, 255, 0));
-  }
-}
-
 .scrollContainer:active {
   cursor: grabbing;
 }
@@ -95,7 +76,6 @@
 .list {
   margin: 0;
   padding: 0;
-  /* 高度由内部内容自动撑开 */
 }
 
 .virtualWindow {
@@ -107,13 +87,12 @@
 }
 
 .item {
-  margin-top: var(--lift-space);
   width: var(--item-width);
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 5px;
   z-index: 0;
 }
 
@@ -124,18 +103,26 @@
 .itemHovered {
   z-index: 2;
 }
+
 .itemHovered .link {
-  transform: translateY(var(--hover-lift));
+  transform: translateY(var(--hover-lift)) scale(1.04);
 }
+
 .itemHovered .link::before {
-  background: var(--nav-icon-bg-hover, rgba(0, 0, 0, 0.08));
-  box-shadow: 0 4px 12px var(--shadow-md, rgba(15, 23, 42, 0.12));
+  background: var(--surface-card-hover);
+  border-color: var(--surface-border-hover);
+  box-shadow:
+    0 8px 18px -4px var(--shadow-md),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
+
 .itemHovered .link:active {
-  transform: translateY(calc(var(--hover-lift) * 0.75));
+  transform: translateY(calc(var(--hover-lift) * 0.6)) scale(0.98);
 }
+
 .itemHovered .label {
   opacity: 1;
+  transform: translateY(0);
 }
 
 .link {
@@ -146,36 +133,42 @@
   height: var(--link-size);
   text-decoration: none;
   color: var(--text-primary);
-  transition: transform 0.3s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.26s var(--ease-spring);
   position: relative;
   box-sizing: border-box;
+  border-radius: calc(var(--link-size) * 0.28);
 }
 
+/* Apple 圆角矩形图标底座 */
 .link::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: var(--link-size);
-  height: var(--link-size);
-  border-radius: 50%;
-  background: var(--nav-icon-bg, rgba(0, 0, 0, 0.04));
-  transition: background 0.2s ease, box-shadow 0.2s ease;
+  inset: 0;
+  border-radius: calc(var(--link-size) * 0.28);
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--surface-shadow);
+  transition:
+    background-color 0.2s var(--ease-standard),
+    border-color 0.2s var(--ease-standard),
+    box-shadow 0.24s var(--ease-spring);
   z-index: 0;
 }
 
 .scrollContainer:not(.virtualHover) .link:hover {
-  transform: translateY(var(--hover-lift));
+  transform: translateY(var(--hover-lift)) scale(1.04);
 }
 
 .scrollContainer:not(.virtualHover) .link:hover::before {
-  background: var(--nav-icon-bg-hover, rgba(0, 0, 0, 0.08));
-  box-shadow: 0 4px 12px var(--shadow-md, rgba(15, 23, 42, 0.12));
+  background: var(--surface-card-hover);
+  border-color: var(--surface-border-hover);
+  box-shadow:
+    0 8px 18px -4px var(--shadow-md),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .link:active {
-  transform: translateY(calc(var(--hover-lift) * 0.75));
+  transform: translateY(calc(var(--hover-lift) * 0.6)) scale(0.97);
 }
 
 .link:focus-visible {
@@ -195,14 +188,18 @@
 }
 
 .iconWrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
   fill: var(--nav-bar-theme-color, currentColor);
 }
 
+/* 保留自定义 SVG 与站点 Favicon 的真实色彩 */
 .iconWrap img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: hue-rotate(0deg) saturate(0) brightness(var(--nav-bar-theme-color-brightness, 1));
+  border-radius: 5px;
 }
 
 .icon {
@@ -212,35 +209,30 @@
 }
 
 .label {
-  font-size: calc(var(--icon-size) * 0.458);
+  max-width: calc(var(--item-width) + 8px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(10.5px, calc(var(--icon-size) * 0.42), 12.5px);
   font-weight: 500;
+  line-height: 1.2;
   white-space: nowrap;
-  margin-top: 0.25em;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  color: var(--text-primary);
+  opacity: 0.72;
+  transform: translateY(1px);
+  transition:
+    opacity 0.22s var(--ease-standard),
+    transform 0.22s var(--ease-spring),
+    color 0.2s var(--ease-standard);
+  color: var(--text-secondary);
   pointer-events: none;
   position: relative;
   z-index: 3;
 }
 
+.itemHovered .label,
 .scrollContainer:not(.virtualHover) .item:hover .label {
   opacity: 1;
-}
-
-
-[data-theme='dark'] .link {
-  color: #ffffff;
-  --nav-icon-bg: rgba(255, 255, 255, 0.08);
-  --nav-icon-bg-hover: rgba(255, 255, 255, 0.14);
-}
-
-[data-theme='dark'] .fadeViewport[data-fade='true']::before {
-  background: linear-gradient(to right, var(--bg-primary, #10151d), rgba(16, 21, 29, 0));
-}
-
-[data-theme='dark'] .fadeViewport[data-fade='true']::after {
-  background: linear-gradient(to left, var(--bg-primary, #10151d), rgba(16, 21, 29, 0));
+  color: var(--text-primary);
+  transform: translateY(0);
 }
 
 @media (hover: none) and (pointer: coarse) {
@@ -248,33 +240,33 @@
     transform: none;
   }
 
-  .scrollContainer:not(.virtualHover) .item:hover .label {
-    opacity: 0;
+  .label {
+    opacity: 0.85;
   }
 }
 
 @media (max-width: 768px) {
   .nav {
-    left: 0;
-    right: 0;
-    width: 100%;
-    max-width: 100%;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: calc(100vw - 24px);
     transform: none;
-    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .fadeViewport {
+    padding: 0;
   }
 
   .scrollContainer {
-    --fade-size: 18px;
-    --link-size: calc(var(--item-width) * 0.80);
-    --icon-size: calc(var(--link-size) * 0.50);
-  }
-
-  .fadeViewport[data-fade='true']::before,
-  .fadeViewport[data-fade='true']::after {
-    width: 18px;
+    --fade-size: 16px;
+    --link-size: calc(var(--item-width) * 0.8);
+    --icon-size: calc(var(--link-size) * 0.52);
   }
 
   .label {
     font-size: 11px;
+    opacity: 0.85;
   }
 }

@@ -34,6 +34,14 @@ const existingWebsites: BuiltInWebsite[] = [
     icon: 'github',
     category: 'technology',
   },
+  {
+    id: 'gmail',
+    label: 'Gmail',
+    url: 'https://mail.google.com',
+    icon: 'gmail',
+    category: 'technology',
+    aliases: ['gmail.com'],
+  },
   { id: 'x', label: 'X', url: 'https://x.com', icon: 'x', category: 'news' },
 ];
 
@@ -405,16 +413,12 @@ export const builtInWebsites: BuiltInWebsite[] = [
 ];
 
 const defaultWebsiteIds = [
-  'youtube',
   'chatgpt',
-  'claude',
   'gemini',
   'deepseek',
-  'perplexity',
-  'kimi',
-  'qwen',
   'github',
-  'x',
+  'youtube',
+  'gmail',
 ];
 
 export const defaultNavItems: NavItem[] = defaultWebsiteIds.map((id) => {

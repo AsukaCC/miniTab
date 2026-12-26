@@ -9,6 +9,7 @@ export type BuiltInSiteIcon =
   | 'youtube'
   | 'chatgpt'
   | 'github'
+  | 'gmail'
   | 'x'
   | 'claude'
   | 'gemini'

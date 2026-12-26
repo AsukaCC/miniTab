@@ -1,159 +1,309 @@
-/* 颜色变量定义 */
+/* ============================================
+   MiniTab Design Tokens — Apple Liquid Glass
+   ============================================ */
 
-/* 基础颜色 */
 :root {
-  /* 主色调 - 亮色主题 */
+  /* 主色调与动态强调色 */
   --color-primary: #667eea;
-  --color-primary-hover: #5568d3;
-  --color-primary-dark: #764ba2;
+  --theme-color: #667eea;
+  --color-primary-hover: color-mix(in srgb, var(--color-primary) 88%, #000000);
+  --color-primary-dark: color-mix(in srgb, var(--color-primary) 80%, #1e1b4b);
 
-  /* 背景色 - 亮色主题 */
+  /* 派生强调色（随 --color-primary 自动联动） */
+  --accent-tint: color-mix(in srgb, var(--color-primary) 11%, transparent);
+  --accent-tint-strong: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  --accent-border: color-mix(in srgb, var(--color-primary) 34%, transparent);
+  --focus-ring: color-mix(in srgb, var(--color-primary) 24%, transparent);
+
+  /* 基础背景色 - 亮色主题 */
   --bg-primary: #ffffff;
-  --bg-secondary: #f5f5f5;
-  --bg-tertiary: #e0e0e0;
+  --bg-secondary: #f3f5f9;
+  --bg-tertiary: #e4e8f0;
 
-  /* 文字色 - 亮色主题 */
-  --text-primary: #333333;
-  --text-secondary: #666666;
-  --text-tertiary: #999999;
+  /* 语义文字色 - 亮色主题（满足 WCAG AA 对比度） */
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-tertiary: #6b7280;
   --text-inverse: #ffffff;
 
-  /* 边框色 - 亮色主题（基于背景色，确保对比度） */
-  --border-color: rgba(0, 0, 0, 0.12);
-  --border-color-light: rgba(0, 0, 0, 0.06);
-  --border-color-dark: rgba(0, 0, 0, 0.2);
+  /* 边框色 */
+  --border-color: rgba(15, 23, 42, 0.1);
+  --border-color-light: rgba(15, 23, 42, 0.06);
+  --border-color-dark: rgba(15, 23, 42, 0.18);
 
-  /* 阴影 - 亮色主题（黑色半透明，在浅色背景上形成对比） */
-  --shadow-sm: rgba(0, 0, 0, 0.05);
-  --shadow-md: rgba(0, 0, 0, 0.1);
-  --shadow-lg: rgba(0, 0, 0, 0.15);
-  --shadow-primary: rgba(102, 126, 234, 0.4);
+  /* 基础阴影色 */
+  --shadow-sm: rgba(15, 23, 42, 0.05);
+  --shadow-md: rgba(15, 23, 42, 0.1);
+  --shadow-lg: rgba(15, 23, 42, 0.16);
+  --shadow-primary: color-mix(in srgb, var(--color-primary) 34%, transparent);
 
-  /* 渐变 - 亮色主题 */
-  --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  /* 品牌渐变 */
+  --gradient-primary: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    color-mix(in srgb, var(--color-primary) 65%, #764ba2) 100%
+  );
 
-  /* 应用背景 - iOS 风格柔和渐变 */
-  --app-background: radial-gradient(1200px 800px at 20% 10%, rgba(102, 126, 234, 0.18), transparent 60%),
-    radial-gradient(900px 700px at 80% 20%, rgba(118, 75, 162, 0.12), transparent 55%),
-    linear-gradient(180deg, #f7f8fb 0%, #eef1f6 100%);
+  /* 环境画布背景 — 随主题色微弱折射光晕 */
+  --app-background:
+    radial-gradient(
+      1100px 760px at 16% 12%,
+      color-mix(in srgb, var(--color-primary) 16%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      960px 680px at 84% 18%,
+      rgba(124, 92, 255, 0.1),
+      transparent 58%
+    ),
+    radial-gradient(
+      900px 640px at 50% 96%,
+      color-mix(in srgb, var(--color-primary) 9%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #f6f8fc 0%, #eaeff7 100%);
 
-  /* 磨砂玻璃 */
+  /* Layer 1: Liquid Glass（悬浮功能层：搜索框、Dock、工具按钮、抽屉、弹窗、浮层菜单） */
   --glass-bg: rgba(255, 255, 255, 0.6);
-  --glass-bg-strong: rgba(255, 255, 255, 0.75);
-  --glass-border: rgba(255, 255, 255, 0.45);
-  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
-  --glass-blur: 16px;
-  --glass-blur-strong: 22px;
+  --glass-bg-strong: rgba(255, 255, 255, 0.76);
+  --glass-panel-bg: rgba(246, 248, 253, 0.8);
+  --glass-popover-bg: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.74);
+  --glass-border-subtle: rgba(15, 23, 42, 0.08);
+  --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+  --glass-shadow:
+    0 12px 36px -6px rgba(15, 23, 42, 0.1),
+    0 2px 10px -2px rgba(15, 23, 42, 0.05),
+    0 0 0 0.5px rgba(15, 23, 42, 0.06);
+  --glass-shadow-elevated:
+    0 22px 50px -10px rgba(15, 23, 42, 0.16),
+    0 4px 14px -2px rgba(15, 23, 42, 0.06),
+    0 0 0 0.5px rgba(15, 23, 42, 0.08);
+  --glass-blur: 20px;
+  --glass-blur-strong: 28px;
+  --glass-filter: blur(20px) saturate(165%);
+  --glass-filter-strong: blur(28px) saturate(180%);
 
-  /* 动态主题色按钮变量（通过 JavaScript 动态设置） */
-  --theme-color: #667eea;
+  /* Layer 2: 标准内容表面材质（抽屉/弹窗内部卡片，避免嵌套毛玻璃重绘） */
+  --surface-card: rgba(255, 255, 255, 0.72);
+  --surface-card-hover: rgba(255, 255, 255, 0.92);
+  --surface-elevated: rgba(255, 255, 255, 0.88);
+  --surface-inset: rgba(15, 23, 42, 0.048);
+  --surface-inset-hover: rgba(15, 23, 42, 0.082);
+  --surface-border: rgba(15, 23, 42, 0.075);
+  --surface-border-hover: rgba(15, 23, 42, 0.14);
+  --surface-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --surface-shadow-hover:
+    0 6px 16px -4px rgba(15, 23, 42, 0.08),
+    0 2px 4px rgba(15, 23, 42, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+
+  /* 遮罩层 */
+  --overlay-bg: rgba(15, 23, 42, 0.28);
+
+  /* 动态主题色按钮变量（可通过 JS 实时覆盖） */
   --button-primary-bg: var(--theme-color);
   --button-primary-text: #ffffff;
   --button-primary-hover-bg: var(--color-primary-hover);
   --button-primary-hover-text: #ffffff;
-  --button-shadow: rgba(102, 126, 234, 0.3);
-  --button-hover-shadow: rgba(102, 126, 234, 0.4);
+  --button-shadow: color-mix(in srgb, var(--color-primary) 28%, transparent);
+  --button-hover-shadow: color-mix(in srgb, var(--color-primary) 38%, transparent);
 
-  /* 次要按钮样式（返回、重置等） */
-  --button-secondary-bg: var(--glass-bg);
+  /* 次要按钮样式 */
+  --button-secondary-bg: var(--surface-card);
   --button-secondary-text: var(--text-primary);
-  --button-secondary-border: var(--border-color);
-  --button-secondary-hover-bg: var(--glass-bg-strong);
-  --button-secondary-hover-border: var(--border-color-dark);
+  --button-secondary-border: var(--surface-border);
+  --button-secondary-hover-bg: var(--surface-card-hover);
+  --button-secondary-hover-border: var(--surface-border-hover);
 
-  /* 状态颜色 */
-  --color-success: #4caf50;
-  --color-error: #f44336;
-  --color-info: #2196f3;
+  /* 语义状态色 */
+  --color-success: #16a34a;
+  --color-error: #dc2626;
+  --color-info: #2563eb;
 
-  /* 禁用状态 */
-  --opacity-disabled: 0.6;
+  /* 禁用透明度 */
+  --opacity-disabled: 0.52;
 
-  /* 圆角 */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* 同心圆角比例体系 */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --radius-full: 9999px;
 
-  /* 间距 */
+  /* 间距比例 */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
   --spacing-xl: 32px;
+
+  /* Apple 流体动效曲线 */
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-/* 暗色主题 */
+/* ============================================
+   暗色主题
+   ============================================ */
 [data-theme='dark'] {
-  /* 主色调 - 暗色主题 */
   --color-primary: #8b9eff;
-  --color-primary-hover: #7a8cff;
-  --color-primary-dark: #4a5568;
+  --theme-color: #8b9eff;
+  --color-primary-hover: color-mix(in srgb, var(--color-primary) 86%, #ffffff);
+  --color-primary-dark: color-mix(in srgb, var(--color-primary) 82%, #ffffff);
 
-  /* 背景色 - 暗色主题 */
-  --bg-primary: #1a1a1a;
-  --bg-secondary: #2d2d2d;
-  --bg-tertiary: #404040;
+  --accent-tint: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  --accent-tint-strong: color-mix(in srgb, var(--color-primary) 24%, transparent);
+  --accent-border: color-mix(in srgb, var(--color-primary) 42%, transparent);
+  --focus-ring: color-mix(in srgb, var(--color-primary) 30%, transparent);
 
-  /* 文字色 - 暗色主题 */
-  --text-primary: #ffffff;
-  --text-secondary: #b0b0b0;
-  --text-tertiary: #808080;
-  --text-inverse: #333333;
+  /* 基础背景色 - 暗色主题 */
+  --bg-primary: #141720;
+  --bg-secondary: #1d2230;
+  --bg-tertiary: #2a3142;
 
-  /* 边框色 - 暗色主题（基于背景色，使用白色半透明确保对比度） */
+  /* 语义文字色 - 柔和亮白避免眩光 */
+  --text-primary: #f3f4f6;
+  --text-secondary: rgba(235, 238, 248, 0.72);
+  --text-tertiary: rgba(235, 238, 248, 0.52);
+  --text-inverse: #111827;
+
+  /* 边框色 */
   --border-color: rgba(255, 255, 255, 0.12);
-  --border-color-light: rgba(255, 255, 255, 0.06);
+  --border-color-light: rgba(255, 255, 255, 0.07);
   --border-color-dark: rgba(255, 255, 255, 0.2);
 
-  /* 阴影 - 暗色主题（使用白色半透明或更亮的颜色，在深色背景上形成对比） */
-  --shadow-sm: rgba(0, 0, 0, 0.3);
-  --shadow-md: rgba(0, 0, 0, 0.4);
-  --shadow-lg: rgba(0, 0, 0, 0.5);
-  --shadow-primary: rgba(139, 158, 255, 0.3);
+  /* 阴影色 */
+  --shadow-sm: rgba(0, 0, 0, 0.32);
+  --shadow-md: rgba(0, 0, 0, 0.45);
+  --shadow-lg: rgba(0, 0, 0, 0.58);
+  --shadow-primary: color-mix(in srgb, var(--color-primary) 32%, transparent);
 
-  /* 渐变 - 暗色主题 */
-  --gradient-primary: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+  /* 渐变 */
+  --gradient-primary: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    color-mix(in srgb, var(--color-primary) 62%, #4f46e5) 100%
+  );
 
-  /* 应用背景 - 暗色柔和渐变 */
-  --app-background: radial-gradient(1200px 800px at 20% 10%, rgba(139, 158, 255, 0.18), transparent 60%),
-    radial-gradient(900px 700px at 80% 20%, rgba(74, 85, 104, 0.25), transparent 55%),
-    linear-gradient(180deg, #0f1115 0%, #151922 100%);
+  /* 暗色环境画布背景 */
+  --app-background:
+    radial-gradient(
+      1100px 760px at 18% 12%,
+      color-mix(in srgb, var(--color-primary) 18%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      960px 680px at 84% 20%,
+      rgba(56, 72, 118, 0.26),
+      transparent 58%
+    ),
+    radial-gradient(
+      900px 620px at 50% 98%,
+      color-mix(in srgb, var(--color-primary) 10%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(180deg, #0b0d13 0%, #111520 100%);
 
-  /* 磨砂玻璃 */
-  --glass-bg: rgba(20, 22, 28, 0.58);
-  --glass-bg-strong: rgba(20, 22, 28, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 10px rgba(0, 0, 0, 0.3);
-  --glass-blur: 18px;
-  --glass-blur-strong: 24px;
+  /* Layer 1: Liquid Glass - 暗色 */
+  --glass-bg: rgba(22, 26, 36, 0.58);
+  --glass-bg-strong: rgba(24, 29, 41, 0.76);
+  --glass-panel-bg: rgba(17, 20, 29, 0.82);
+  --glass-popover-bg: rgba(25, 30, 43, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-border-subtle: rgba(255, 255, 255, 0.08);
+  --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+  --glass-shadow:
+    0 16px 40px -6px rgba(0, 0, 0, 0.52),
+    0 4px 12px -2px rgba(0, 0, 0, 0.36),
+    0 0 0 0.5px rgba(255, 255, 255, 0.07);
+  --glass-shadow-elevated:
+    0 24px 56px -8px rgba(0, 0, 0, 0.65),
+    0 6px 18px -2px rgba(0, 0, 0, 0.42),
+    0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  --glass-blur: 22px;
+  --glass-blur-strong: 30px;
+  --glass-filter: blur(22px) saturate(165%);
+  --glass-filter-strong: blur(30px) saturate(180%);
 
-  /* 动态主题色按钮变量（通过 JavaScript 动态设置） */
-  --theme-color: #8b9eff;
+  /* Layer 2: 标准内容表面材质 - 暗色 */
+  --surface-card: rgba(255, 255, 255, 0.055);
+  --surface-card-hover: rgba(255, 255, 255, 0.095);
+  --surface-elevated: rgba(255, 255, 255, 0.08);
+  --surface-inset: rgba(255, 255, 255, 0.06);
+  --surface-inset-hover: rgba(255, 255, 255, 0.1);
+  --surface-border: rgba(255, 255, 255, 0.085);
+  --surface-border-hover: rgba(255, 255, 255, 0.16);
+  --surface-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --surface-shadow-hover:
+    0 8px 20px -4px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  --overlay-bg: rgba(4, 6, 12, 0.52);
+
   --button-primary-bg: var(--theme-color);
   --button-primary-text: #ffffff;
   --button-primary-hover-bg: var(--color-primary-hover);
   --button-primary-hover-text: #ffffff;
-  --button-shadow: rgba(139, 158, 255, 0.3);
-  --button-hover-shadow: rgba(139, 158, 255, 0.4);
+  --button-shadow: color-mix(in srgb, var(--color-primary) 26%, transparent);
+  --button-hover-shadow: color-mix(in srgb, var(--color-primary) 38%, transparent);
 
-  /* 次要按钮样式（返回、重置等） */
-  --button-secondary-bg: var(--glass-bg);
+  --button-secondary-bg: var(--surface-card);
   --button-secondary-text: var(--text-primary);
-  --button-secondary-border: var(--border-color);
-  --button-secondary-hover-bg: var(--glass-bg-strong);
-  --button-secondary-hover-border: var(--border-color-dark);
+  --button-secondary-border: var(--surface-border);
+  --button-secondary-hover-bg: var(--surface-card-hover);
+  --button-secondary-hover-border: var(--surface-border-hover);
 
-  /* 圆角 */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-full: 9999px;
+  --color-success: #34d399;
+  --color-error: #f87171;
+  --color-info: #60a5fa;
+}
 
-  /* 间距 */
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 16px;
-  --spacing-lg: 24px;
-  --spacing-xl: 32px;
+/* 无障碍：降低透明度偏好回退为高不透明表面 */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: rgba(255, 255, 255, 0.94);
+    --glass-bg-strong: #ffffff;
+    --glass-panel-bg: #f8fafc;
+    --glass-popover-bg: #ffffff;
+    --glass-filter: none;
+    --glass-filter-strong: none;
+    --surface-card: #ffffff;
+    --surface-card-hover: #f8fafc;
+  }
+
+  [data-theme='dark'] {
+    --glass-bg: rgba(22, 26, 36, 0.96);
+    --glass-bg-strong: #171b26;
+    --glass-panel-bg: #131722;
+    --glass-popover-bg: #1a1f2e;
+    --glass-filter: none;
+    --glass-filter-strong: none;
+    --surface-card: #1b202e;
+    --surface-card-hover: #22283a;
+  }
+}
+
+/* 无障碍：增强对比度模式 */
+@media (prefers-contrast: more) {
+  :root {
+    --border-color: rgba(15, 23, 42, 0.28);
+    --surface-border: rgba(15, 23, 42, 0.24);
+    --glass-border: rgba(15, 23, 42, 0.26);
+    --text-secondary: #1f2937;
+    --text-tertiary: #374151;
+  }
+
+  [data-theme='dark'] {
+    --border-color: rgba(255, 255, 255, 0.34);
+    --surface-border: rgba(255, 255, 255, 0.3);
+    --glass-border: rgba(255, 255, 255, 0.32);
+    --text-secondary: rgba(255, 255, 255, 0.88);
+    --text-tertiary: rgba(255, 255, 255, 0.76);
+  }
 }

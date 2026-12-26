@@ -3,7 +3,9 @@
   min-height: 100vh;
   background: var(--app-background);
   color: var(--text-primary);
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.3s var(--ease-standard),
+    color 0.25s var(--ease-standard);
 }
 
 .container {
@@ -12,20 +14,19 @@
   flex-direction: column;
   position: relative;
   color: var(--text-primary);
-  transition: color 0.3s ease;
+  overflow-x: hidden;
 }
 
+/* 注意：不在父容器设置 filter: drop-shadow，避免破坏子元素的 backdrop-filter 毛玻璃采样 */
 .tools {
   position: fixed;
-  top: 1.5rem;
-  right: 0.5rem;
+  top: 20px;
+  right: 24px;
   z-index: 500;
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: center;
-  filter: drop-shadow(0 2px 4px var(--shadow-md));
-  transition: filter 0.3s ease;
+  gap: 12px;
 }
 
 .mainContent {
@@ -33,17 +34,18 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 24px 20px 10vh;
 }
 
 /* 手机端样式 */
 @media screen and (max-width: 768px) {
   .tools {
-    top: 10px;
-    right: 10px;
-    gap: 8px;
+    top: 14px;
+    right: 16px;
+    gap: 10px;
   }
 
   .mainContent {
-    padding: var(--spacing-md);
+    padding: 16px 16px 12vh;
   }
 }

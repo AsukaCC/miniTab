@@ -7,7 +7,7 @@ import { store, persistor } from '../store';
 import ThemeButton from '../components/ThemeButton';
 import { useTheme } from '../hooks/useTheme';
 import { useI18n } from '../hooks/useI18n';
-import { useAppSelector, useAppDispatch } from '../store/hooks';
+import { useAppDispatch } from '../store/hooks';
 import { setHistories, setLoadingHistories } from '../store';
 import { getSyncHistory, startAutoSync, stopAutoSync } from '../services/chromeSyncService';
 import styles from './index.module.css';
@@ -19,7 +19,6 @@ import BottomNavBar from '../components/BottomNavBar';
 const NewTabApp: React.FC = () => {
   const { t } = useI18n();
   const { isDarkMode, toggleTheme } = useTheme();
-  const themeColor = useAppSelector((state) => state.config.themeColor);
   const dispatch = useAppDispatch();
   const [isConfigInfoOpen, setIsConfigInfoOpen] = useState(false);
 
@@ -54,13 +53,6 @@ const NewTabApp: React.FC = () => {
       stopAutoSync();
     };
   }, []);
-
-  // 应用主题色
-  useEffect(() => {
-    if (themeColor) {
-      document.documentElement.style.setProperty('--color-primary', themeColor);
-    }
-  }, [themeColor]);
 
   const handleOpenConfigInfo = () => {
     setIsConfigInfoOpen(true);

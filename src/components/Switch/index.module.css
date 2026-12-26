@@ -1,82 +1,76 @@
-/* 开关切换器样式 */
+/* ============================================
+   Switch — Apple iOS Toggle 开关
+   ============================================ */
+
 .switch {
   position: relative;
   display: inline-block;
-  width: 52px;
-  height: 28px;
+  width: 50px;
+  height: 30px;
+  flex-shrink: 0;
   cursor: pointer;
   z-index: 1;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .switch input {
   opacity: 0;
   width: 0;
   height: 0;
+  position: absolute;
 }
 
 .slider {
   position: absolute;
   cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border-radius: 28px;
+  inset: 0;
+  background-color: rgba(120, 120, 128, 0.22);
+  border: 1px solid transparent;
+  transition:
+    background-color 0.26s var(--ease-spring),
+    box-shadow 0.2s var(--ease-standard);
+  border-radius: var(--radius-full);
 }
 
-@media (prefers-color-scheme: dark) {
-  .slider {
-    background-color: var(--bg-tertiary);
-    border: 1px solid var(--border-color);
-  }
+:global([data-theme='dark']) .slider {
+  background-color: rgba(120, 120, 128, 0.36);
 }
 
-.slider:before {
+.slider::before {
   position: absolute;
   content: '';
-  height: 22px;
-  width: 22px;
-  left: 3px;
-  bottom: 3px;
-  background-color: white;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  height: 26px;
+  width: 26px;
+  left: 1px;
+  top: 1px;
+  background-color: #ffffff;
+  transition:
+    transform 0.28s var(--ease-spring),
+    width 0.2s var(--ease-spring),
+    box-shadow 0.2s var(--ease-standard);
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .switch input:checked + .slider {
-  /* 背景色通过内联样式设置，使用主题色 */
   background-color: var(--color-primary, #667eea);
 }
 
-.switch input:checked + .slider:before {
-  transform: translateX(24px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+.switch input:checked + .slider::before {
+  transform: translateX(20px);
 }
 
-.switch input:focus + .slider {
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+.switch input:focus-visible + .slider {
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-.switch:hover .slider {
-  opacity: 0.9;
+/* 按下时微延展滑块，还原原生 iOS 弹性手感 */
+.switch:active .slider::before {
+  width: 29px;
 }
 
-.switch:hover .slider:before {
-  transform: scale(1.05);
-}
-
-.switch:hover input:checked + .slider:before {
-  transform: translateX(24px) scale(1.05);
-}
-
-.switch:active .slider:before {
-  transform: scale(0.95);
-}
-
-.switch:active input:checked + .slider:before {
-  transform: translateX(24px) scale(0.95);
+.switch:active input:checked + .slider::before {
+  transform: translateX(17px);
 }

@@ -1,53 +1,52 @@
-/* Select 组件样式 */
+/* ============================================
+   Select — Apple Pull-Down 选择器与毛玻璃菜单
+   ============================================ */
+
 .selectWrapper {
   position: relative;
   display: inline-block;
-  min-width: 120px;
+  min-width: 118px;
+  flex-shrink: 0;
   z-index: 2;
 }
 
-/* 当下拉菜单打开时，提高 wrapper 的 z-index */
 .selectWrapper.isOpen {
   z-index: 101;
-  position: relative;
 }
 
 .select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  background: var(--bg-primary);
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  background: var(--surface-inset);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
   outline: none;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background-color 0.2s var(--ease-standard),
+    border-color 0.2s var(--ease-standard),
+    box-shadow 0.2s var(--ease-standard);
   user-select: none;
-  min-height: 44px;
+  min-height: 38px;
   box-sizing: border-box;
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
 }
 
 .select:hover:not(.disabled) {
-  border-color: var(--border-color-dark);
-  background-color: var(--bg-secondary);
-  transform: translateY(-1px);
-  box-shadow: var(--glass-shadow);
+  border-color: var(--surface-border-hover);
+  background-color: var(--surface-inset-hover);
 }
 
-.select:focus-visible {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
-}
-
+.select:focus-visible,
 .select.open {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+  background-color: var(--surface-elevated);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .select.disabled {
@@ -65,8 +64,7 @@
 
 .selectIcon {
   flex-shrink: 0;
-  margin-left: 8px;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.24s var(--ease-spring);
   color: var(--text-secondary);
 }
 
@@ -74,130 +72,100 @@
   transform: rotate(180deg);
 }
 
-/* 下拉菜单 */
+/* 下拉浮层 — Liquid Glass Popover */
 .dropdown {
   position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
+  top: calc(100% + 6px);
   right: 0;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--glass-shadow);
+  min-width: 100%;
+  padding: 5px;
+  background: var(--glass-popover-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow-elevated), var(--glass-highlight);
+  backdrop-filter: var(--glass-filter-strong);
+  -webkit-backdrop-filter: var(--glass-filter-strong);
   z-index: 9999;
-  overflow: hidden;
-  animation: slideDown 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  max-height: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: slideDown 0.2s var(--ease-spring);
+  max-height: 260px;
   overflow-y: auto;
 }
 
 @keyframes slideDown {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-6px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
-/* 选项样式 */
 .option {
-  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
-  border-bottom: 1px solid var(--border-color-light);
-}
-
-.option:last-child {
-  border-bottom: none;
+  transition:
+    background-color 0.16s var(--ease-standard),
+    color 0.16s var(--ease-standard);
+  white-space: nowrap;
 }
 
 .option:hover {
-  background-color: var(--bg-secondary);
-  color: var(--color-primary);
+  background-color: var(--surface-inset-hover);
 }
 
 .option.selected {
-  background-color: var(--bg-secondary);
+  background-color: var(--accent-tint);
   color: var(--color-primary);
   font-weight: 600;
-  position: relative;
 }
 
-.option.selected::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--color-primary);
-  border-radius: 0 2px 2px 0;
+.option.selected::after {
+  content: '✓';
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-primary);
 }
 
-/* 禁用状态 */
 .disabled .select {
   cursor: not-allowed;
   opacity: var(--opacity-disabled);
 }
 
-.disabled .select:hover {
-  border-color: var(--border-color);
-  background-color: var(--bg-primary);
-  transform: none;
-  box-shadow: none;
+.dropdown::-webkit-scrollbar {
+  width: 5px;
 }
 
-[data-theme='dark'] .select {
-  border-color: var(--border-color);
+.dropdown::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: var(--radius-full);
 }
 
-[data-theme='dark'] .dropdown {
-  border-color: var(--border-color);
-}
-
-[data-theme='dark'] .option {
-  border-bottom-color: var(--border-color-light);
-}
-
-/* 手机端样式 */
 @media screen and (max-width: 768px) {
   .select {
-    padding: 8px 12px;
+    padding: 7px 10px;
     font-size: 13px;
-    min-height: 40px;
+    min-height: 36px;
   }
 
   .option {
-    padding: 10px 12px;
+    padding: 8px 10px;
     font-size: 13px;
   }
 
   .selectWrapper {
-    min-width: 100px;
+    min-width: 104px;
   }
-}
-
-/* 滚动条样式 */
-.dropdown::-webkit-scrollbar {
-  width: 6px;
-}
-
-.dropdown::-webkit-scrollbar-track {
-  background: var(--glass-bg);
-  border-radius: 3px;
-}
-
-.dropdown::-webkit-scrollbar-thumb {
-  background: var(--border-color-dark);
-  border-radius: 3px;
-}
-
-.dropdown::-webkit-scrollbar-thumb:hover {
-  background: var(--text-tertiary);
 }

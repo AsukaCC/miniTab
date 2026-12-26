@@ -1,59 +1,67 @@
+import {
+  fetchEngineSuggestions,
+  normalizeSearchEngineKey,
+  type SearchEngineKey,
+  type SearchSuggestionItem,
+} from './services/searchSuggestions';
+
 chrome.runtime.onInstalled.addListener(() => {
   console.info('[background] Manifest V3 service worker installed');
 });
 
+type LegacyRequestType = 'FETCH_GOOGLE_SUGGESTIONS' | 'FETCH_BING_SUGGESTIONS';
+
 interface SuggestionRequest {
-  type: 'FETCH_GOOGLE_SUGGESTIONS' | 'FETCH_BING_SUGGESTIONS';
+  type: 'FETCH_SEARCH_SUGGESTIONS' | LegacyRequestType;
+  engine?: SearchEngineKey;
   query: string;
 }
 
 interface SuggestionResponse {
   success: boolean;
+  items: SearchSuggestionItem[];
   data: string[];
   error?: string;
 }
 
-const fetchSuggestions = async (url: string): Promise<string[]> => {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-  const data: unknown = await response.json();
-  if (!Array.isArray(data) || !Array.isArray(data[1])) {
-    return [];
-  }
-  return data[1].filter((item): item is string => typeof item === 'string');
-};
+function resolveEngineFromRequest(request: SuggestionRequest): SearchEngineKey {
+  if (request.type === 'FETCH_GOOGLE_SUGGESTIONS') return 'google';
+  if (request.type === 'FETCH_BING_SUGGESTIONS') return 'bing';
+  return normalizeSearchEngineKey(request.engine);
+}
 
-const suggestionEndpoints: Record<SuggestionRequest['type'], (query: string) => string> = {
-  FETCH_GOOGLE_SUGGESTIONS: (query) =>
-    `https://www.google.com/complete/search?client=chrome&q=${encodeURIComponent(query)}`,
-  FETCH_BING_SUGGESTIONS: (query) =>
-    `https://api.bing.com/osjson.aspx?query=${encodeURIComponent(query)}`,
-};
+function isSuggestionRequest(message: unknown): message is SuggestionRequest {
+  if (typeof message !== 'object' || message === null) return false;
+  const candidate = message as Partial<SuggestionRequest>;
+  if (typeof candidate.query !== 'string') return false;
+  return (
+    candidate.type === 'FETCH_SEARCH_SUGGESTIONS' ||
+    candidate.type === 'FETCH_GOOGLE_SUGGESTIONS' ||
+    candidate.type === 'FETCH_BING_SUGGESTIONS'
+  );
+}
 
 chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
-  if (
-    typeof message !== 'object' ||
-    message === null ||
-    !('type' in message) ||
-    !('query' in message) ||
-    typeof message.type !== 'string' ||
-    !(message.type in suggestionEndpoints) ||
-    typeof message.query !== 'string'
-  ) {
+  if (!isSuggestionRequest(message)) {
     return false;
   }
 
-  const { type, query } = message as SuggestionRequest;
-  fetchSuggestions(suggestionEndpoints[type](query))
-    .then((data) => sendResponse({ success: true, data } satisfies SuggestionResponse))
+  const engine = resolveEngineFromRequest(message);
+  fetchEngineSuggestions(engine, message.query, { includeCredentials: true })
+    .then((items) =>
+      sendResponse({
+        success: true,
+        items,
+        data: items.map((item) => item.text),
+      } satisfies SuggestionResponse),
+    )
     .catch((error: unknown) => {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      console.error(`[background] ${type} failed:`, error);
+      console.warn(`[background] Suggestion fetch failed (${engine}):`, errorMessage);
       sendResponse({
         success: false,
         error: errorMessage,
+        items: [],
         data: [],
       } satisfies SuggestionResponse);
     });

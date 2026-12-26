@@ -1,7 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import { gsap } from 'gsap';
 import styles from './index.module.css';
-import { useAppSelector } from '../../store/hooks';
 import { useI18n } from '../../hooks/useI18n';
 import SyncHistorySetting from './components/SyncHistorySetting';
 import SyncHistoryModal from '../SyncHistoryModal';
@@ -26,7 +25,6 @@ const ConfigInfo: React.FC<ConfigInfoProps> = ({ isOpen, onClose }) => {
   const overlayRef = useRef<HTMLDivElement>(null);
   const slidingWrapperRef = useRef<HTMLDivElement>(null);
   const { t } = useI18n();
-  const themeColor = useAppSelector((state) => state.config.themeColor);
   const [isSelectOpen, setIsSelectOpen] = useState(false);
   // 页面栈：动态存储所有页面组件
   const [pages, setPages] = useState<PageComponent[]>([]);
@@ -151,13 +149,6 @@ const ConfigInfo: React.FC<ConfigInfoProps> = ({ isOpen, onClose }) => {
     };
   }, [isOpen, reducedMotion]);
 
-  // 应用主题色到 CSS 变量
-  useEffect(() => {
-    if (themeColor) {
-      document.documentElement.style.setProperty('--color-primary', themeColor);
-    }
-  }, [themeColor]);
-
   // 返回上一页
   const handleBack = useCallback(() => {
     const wrapper = slidingWrapperRef.current;
@@ -254,7 +245,9 @@ const ConfigInfo: React.FC<ConfigInfoProps> = ({ isOpen, onClose }) => {
       {/* 设置面板 */}
       <div
         ref={panelRef}
-        className={`${styles.settingsPanel} ${isSelectOpen ? styles.selectOpen : ''}`}>
+        className={`${styles.settingsPanel} ${isOpen ? styles.settingsPanelOpen : ''} ${
+          isSelectOpen ? styles.selectOpen : ''
+        }`}>
 
         <div
           ref={slidingWrapperRef}
@@ -279,10 +272,11 @@ export const ConfigInfoButton: React.FC<ConfigInfoButtonProps> = ({ onClick }) =
   const { t } = useI18n();
   return (
     <button
+      type="button"
       onClick={onClick}
       aria-label={t('settings_openSettings')}
-      className={styles.closeButton}>
-      <SettingsIcon className={`icon ${styles.closeIcon}`} />
+      className={styles.settingsButton}>
+      <SettingsIcon className={`icon ${styles.settingsIcon}`} />
     </button>
   );
 };

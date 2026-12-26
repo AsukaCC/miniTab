@@ -74,7 +74,7 @@
     "message": "确定要重置为默认列表吗？"
   },
   "settings_navBarEmpty": {
-    "message": "暂无网站，点击右上角「添加网站」按钮添加新网站"
+    "message": "暂无网站，可从左侧库添加或点击「+ 添加」"
   },
   "settings_reset": {
     "message": "重置"
@@ -122,25 +122,25 @@
     "message": "显示底部导航栏"
   },
   "settings_navBarVisibleDesc": {
-    "message": "显示或隐藏底部导航栏"
+    "message": "控制底部导航显示"
   },
   "settings_navBarThemeColor": {
     "message": "图标主题色"
   },
   "settings_navBarThemeColorDesc": {
-    "message": "自定义底部导航栏图标的颜色"
+    "message": "自定义图标颜色"
   },
   "settings_navBarItemGap": {
     "message": "布局间距"
   },
   "settings_navBarItemGapDesc": {
-    "message": "调整图标之间的间距大小"
+    "message": "调整图标间距"
   },
   "settings_navBarIconSize": {
     "message": "图标大小"
   },
   "settings_navBarIconSizeDesc": {
-    "message": "调整图标的大小"
+    "message": "调整图标尺寸"
   },
   "settings_basicSettings": {
     "message": "基础设置"
@@ -155,7 +155,7 @@
     "message": "内置网站库"
   },
   "settings_aiWebsiteLibraryDesc": {
-    "message": "收录国内外常用站点，图标已内置到扩展"
+    "message": "常用站点，图标已内置"
   },
   "settings_searchAiWebsites": {
     "message": "搜索内置网站"
@@ -241,6 +241,18 @@
   "search_loading": {
     "message": "加载中..."
   },
+  "search_recentSearches": {
+    "message": "最近搜索"
+  },
+  "search_clearHistory": {
+    "message": "清空历史"
+  },
+  "search_removeHistoryItem": {
+    "message": "移除此条记录"
+  },
+  "search_accountHistoryBadge": {
+    "message": "账号记录"
+  },
   "search_defaultEngine": {
     "message": "默认"
   },
@@ -281,7 +293,7 @@
     "message": "配置同步"
   },
   "popup_syncDescription": {
-    "message": "当前配置跨设备同步，历史记录保存在本机"
+    "message": "跨设备同步与本地历史"
   },
   "popup_loginSubtitle": {
     "message": "使用 Google 账号登录以同步您的数据"
@@ -531,7 +543,7 @@
     "message": "Chrome 同步"
   },
   "popup_syncStorageReady": {
-    "message": "同步存储可用（已用 $bytes$ 字节）",
+    "message": "同步可用（已用 $bytes$ B）",
     "placeholders": {
       "bytes": {
         "content": "$1"
@@ -542,9 +554,9 @@
     "message": "同步存储不可用"
   },
   "popup_checkingSyncStorage": {
-    "message": "正在检查同步存储..."
+    "message": "检查同步状态中..."
   },
   "popup_syncManagedByChrome": {
-    "message": "跨设备传输由 Chrome 设置中的账户同步开关控制。"
+    "message": "跟随 Chrome 账户同步设置"
   }
 }

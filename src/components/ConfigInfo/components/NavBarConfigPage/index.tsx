@@ -64,9 +64,9 @@ const NavBarConfigPage: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
-        <h2 className={styles.title}>{t('settings_navBarConfig')}</h2>
-        <div className={styles.actions}>
+      <div className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <h3 className={styles.sectionTitle}>{t('settings_basicSettings')}</h3>
           <button
             type="button"
             className={styles.resetButton}
@@ -76,10 +76,6 @@ const NavBarConfigPage: React.FC = () => {
             {t('settings_reset')}
           </button>
         </div>
-      </div>
-
-      <div className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('settings_basicSettings')}</h3>
         <div className={styles.visibleRow}>
           <div className={styles.visibleText}>
             <div className={styles.visibleTitle}>{t('settings_navBarVisible')}</div>

@@ -10,7 +10,7 @@ import styles from './index.module.css';
 
 const WelcomePage: React.FC = () => {
   const { t } = useI18n();
-  useTheme(); // 确保主题同步
+  useTheme();
 
   useEffect(() => {
     document.title = t('extensionName');
@@ -18,26 +18,52 @@ const WelcomePage: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      <div className={styles.welcomeContainer}>
-        <div className={styles.welcomeContent}>
-          <div className={styles.logo}>
-            <svg
-              width="64"
-              height="64"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"
-                fill="currentColor"
-              />
-            </svg>
-          </div>
-          <h1 className={styles.welcomeTitle}>{t('popup_welcomeMessage')}</h1>
-          <p className={styles.welcomeDescription}>
-            {t('popup_welcome')}
-          </p>
+      <div className={styles.welcomeCard}>
+        <div className={styles.logoBadge} aria-hidden="true">
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <rect
+              x="3"
+              y="4"
+              width="18"
+              height="16"
+              rx="4"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            />
+            <path
+              d="M3 9h18"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <circle cx="6.5" cy="6.5" r="0.9" fill="currentColor" />
+            <circle cx="9.2" cy="6.5" r="0.9" fill="currentColor" />
+            <circle
+              cx="11.5"
+              cy="14"
+              r="2.2"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M13.2 15.7L15 17.5"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
         </div>
+        <span className={styles.brandPill}>{t('extensionName')}</span>
+        <h1 className={styles.welcomeTitle}>{t('popup_welcomeMessage')}</h1>
+        <p className={styles.welcomeDescription}>
+          {t('extensionDescription') || t('popup_welcome')}
+        </p>
       </div>
     </div>
   );
@@ -47,15 +73,9 @@ const Popup: React.FC = () => {
   useTheme();
 
   useEffect(() => {
-    // 设置 popup 窗口宽度
-    document.documentElement.style.width = '500px';
-    document.documentElement.style.minWidth = '500px';
-    document.body.style.width = '500px';
-    document.body.style.minWidth = '500px';
-
-    document.body.classList.add(styles.popupPage);
+    document.body.classList.add('popup', styles.popupPage);
     return () => {
-      document.body.classList.remove(styles.popupPage);
+      document.body.classList.remove('popup', styles.popupPage);
     };
   }, []);
 
@@ -71,6 +91,6 @@ if (container) {
       <PersistGate loading={null} persistor={persistor}>
         <Popup />
       </PersistGate>
-    </Provider>
+    </Provider>,
   );
 }

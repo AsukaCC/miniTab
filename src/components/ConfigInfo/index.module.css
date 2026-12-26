@@ -1,96 +1,112 @@
-/* 设置按钮样式 */
+/* ============================================
+   ConfigInfo — Apple Liquid Glass 右侧抽屉面板
+   ============================================ */
+
+/* 右上角悬浮设置触发按钮（与 ThemeButton 40px 高度对齐） */
 .settingsButton {
   position: relative;
-  width: 3rem ;
-  height: 3rem;
-  border: none;
-  background: var(--glass-bg);
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--glass-bg-strong);
   border: 1px solid var(--glass-border);
   border-radius: 50%;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition:
+    background-color 0.22s var(--ease-standard),
+    border-color 0.22s var(--ease-standard),
+    box-shadow 0.24s var(--ease-spring),
+    transform 0.28s var(--ease-spring),
+    color 0.2s var(--ease-standard);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
   color: var(--text-primary);
   z-index: 500;
-  padding: 0.5rem;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  padding: 0;
+  outline: none;
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .settingsButton:hover {
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  background: var(--glass-bg-strong);
+  background: var(--glass-popover-bg);
+  border-color: color-mix(in srgb, var(--color-primary) 34%, var(--glass-border));
+  color: var(--color-primary);
+  transform: translateY(-1px);
+  box-shadow: var(--glass-shadow-elevated), var(--glass-highlight);
+}
+
+.settingsButton:hover > .settingsIcon {
+  transform: rotate(36deg);
 }
 
 .settingsButton:active {
-  transform: translateY(0) scale(1);
+  transform: translateY(0) scale(0.95);
 }
 
-.settingsButton .settingsIcon {
+.settingsButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.settingsIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  fill: currentColor;
+  transition: transform 0.35s var(--ease-spring);
+}
+
+.settingsIcon svg {
   width: 100%;
   height: 100%;
-  fill: currentColor;
+  display: block;
 }
 
-/* 遮罩层 - 参考公共样式 common-overlay */
+/* 遮罩层 */
 .overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.4);
+  inset: 0;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   z-index: 550;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
 
-/* fadeIn 动画已定义在公共样式 common.css 中 */
-
-/* 设置面板 */
+/* 设置抽屉主体 — 关闭态隐藏阴影，避免在主画布右缘漏出投影 */
 .settingsPanel {
   position: fixed;
   top: 0;
   right: 0;
   width: 420px;
   height: 100vh;
-  background: rgba(255, 255, 255, 0.9);
-  border-left: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+  background: var(--glass-panel-bg);
+  border-left: 1px solid var(--glass-border);
+  box-shadow: none;
+  backdrop-filter: var(--glass-filter-strong);
+  -webkit-backdrop-filter: var(--glass-filter-strong);
   z-index: 600;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
   transform: translate3d(100%, 0, 0);
+  transition: box-shadow 0.25s var(--ease-standard);
   backface-visibility: hidden;
   contain: layout paint;
 }
 
-.settingsPanel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0));
-  pointer-events: none;
-}
-
-.settingsPanel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  pointer-events: none;
-}
-
-.settingsPanel > * {
-  position: relative;
-  z-index: 1;
+.settingsPanelOpen {
+  box-shadow:
+    -20px 0 56px -12px rgba(15, 23, 42, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.25);
 }
 
 .slidingWrapper {
@@ -108,740 +124,254 @@
   overflow: hidden;
 }
 
-/* 当包含打开的 Select 时，允许溢出以避免裁剪下拉菜单 */
+/* 当包含打开的 Select 时，仅放开纵向溢出以避免裁剪下拉菜单 */
 .settingsPanel.selectOpen {
-  /* 只放开纵向溢出，避免横向把一级页面露出来 */
   overflow-x: hidden;
   overflow-y: visible;
 }
 
-/* 设置容器 */
 .settingsContainer {
   display: flex;
   flex-direction: column;
-  gap: 0;
   height: 100%;
   overflow: hidden;
 }
 
-/* 当包含打开的 Select 时，允许溢出以避免裁剪下拉菜单 */
 .settingsContainer.selectOpen {
   overflow-y: visible;
 }
 
-/* 自定义滚动条样式 */
-.settingsContainer::-webkit-scrollbar {
-  width: 6px;
-}
-
-.settingsContainer::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.settingsContainer::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 3px;
-}
-
-.settingsContainer::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.25);
-}
-
-[data-theme='dark'] .settingsContainer::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-[data-theme='dark'] .settingsContainer::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
-}
-
-/* 设置面板头部 - iOS 26 Liquid Glass 风格，与主题变量统一 */
+/* 设置面板顶栏 — 与内容区 20px 左右边距精确对齐 */
 .settingsHeader {
   display: flex;
-  height: 5rem;
+  height: 64px;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem 0.75rem;
-  background: var(--glass-bg);
+  padding: 0 20px;
+  background: color-mix(in srgb, var(--surface-elevated) 55%, transparent);
   flex-shrink: 0;
   box-sizing: border-box;
   width: 100%;
   border-bottom: 1px solid var(--border-color-light);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
 }
 
 .headerLeft {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.subHeaderTitle {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.settingsTitle {
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
-  letter-spacing: -0.5px;
-}
-
-.subPageTitle {
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
-  letter-spacing: -0.3px;
-}
-
-/* 关闭按钮 - Liquid Glass 圆钮 */
-.closeButton {
-  width: 2.75rem;
-  height: 2.75rem;
-  border: none;
-  background: var(--glass-bg);
-  border: 1px solid var(--border-color-light);
-  border-radius: 50%;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  color: var(--text-secondary);
-  flex-shrink: 0;
-  margin-left: var(--spacing-sm);
-  padding: 0;
-  outline: none;
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.closeButton:hover {
-  background: var(--glass-bg-strong);
-  border-color: var(--border-color);
-  color: var(--text-primary);
-  transform: scale(1.04);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-.closeButton:active {
-  transform: scale(0.96);
-}
-
-.closeIcon {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  color: var(--color-primary);
-}
-
-/* 简约返回按钮 */
-.backButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--color-primary);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  margin-left: -8px;
-  border-radius: 8px;
-}
-
-.backButton:hover {
-  background: rgba(255, 255, 255, 0.6);
-  transform: scale(1.05);
-}
-
-.backButton:active {
-  transform: scale(0.95);
-}
-
-.backIcon {
-  width: 24px;
-  height: 24px;
-  fill: currentColor;
-}
-
-/* 设置项列表区域 */
-.settingsSection {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  overflow-y: auto;
-  overflow-x: visible;
-  padding: 20px;
-  background: transparent;
-}
-
-/* 当包含打开的 Select 时，允许溢出以避免裁剪下拉菜单 */
-.settingsSection.selectOpen {
-  overflow-y: visible;
-  overflow-x: visible;
-}
-
-.sectionTitle {
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(15, 23, 42, 0.6);
-  margin: 16px 0 8px 0;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.sectionDescription {
-  font-size: 13px;
-  color: rgba(15, 23, 42, 0.55);
-  margin: 0;
-  line-height: 1.6;
-}
-
-/* 设置项样式 - 现代化卡片设计 */
-.settingItem {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 20px;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 16px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 1;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-.settingItem:hover {
-  background: rgba(255, 255, 255, 0.82);
-  border-color: rgba(0, 0, 0, 0.12);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transform: translateY(-1px);
-}
-
-.settingItem:active {
-  transform: translateY(0);
-}
-
-.settingLabel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  cursor: pointer;
+  gap: 8px;
   min-width: 0;
 }
 
-.settingText {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-primary);
-  line-height: 1.4;
-}
-
-.settingDescription {
-  font-size: 14px;
-  color: rgba(15, 23, 42, 0.6);
-  line-height: 1.5;
-  opacity: 0.8;
-}
-
-/* 主题色选择器 */
-.themeColorPicker {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.colorInput {
-  width: 44px;
-  height: 44px;
-  border: 2px solid rgba(0, 0, 0, 0.12);
-  border-radius: 12px;
-  cursor: pointer;
-  padding: 0;
-  background: none;
-  outline: none;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-}
-
-.colorInput::-webkit-color-swatch-wrapper {
-  padding: 0;
-  border: none;
-  border-radius: 10px;
-}
-
-.colorInput::-webkit-color-swatch {
-  border: none;
-  border-radius: 10px;
-}
-
-.colorInput::-moz-color-swatch {
-  border: none;
-  border-radius: 10px;
-}
-
-.colorInput:hover {
-  border-color: rgba(15, 23, 42, 0.35);
-  transform: scale(1.08);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
-
-.colorInput:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
-}
-
-.colorInput:active {
-  transform: scale(1);
-}
-
-[data-theme='dark'] .colorInput {
-  border: 2px solid rgba(255, 255, 255, 0.2);
-}
-
-.colorPreview {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 2px solid rgba(0, 0, 0, 0.12);
-  transition: all 0.2s ease;
-  flex-shrink: 0;
-}
-
-[data-theme='dark'] .settingsPanel {
-  background: rgba(18, 18, 22, 0.92);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-}
-
-[data-theme='dark'] .settingsPanel::before {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0));
-}
-
-[data-theme='dark'] .settingsPanel::after {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-/* 头部 Liquid Glass 暗色 */
-[data-theme='dark'] .settingsHeader {
-  background: var(--glass-bg);
-  border-bottom-color: var(--border-color-light);
-}
-
-[data-theme='dark'] .closeButton {
-  background: var(--glass-bg);
-  border-color: var(--border-color-light);
-  color: var(--text-secondary);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-[data-theme='dark'] .closeButton:hover {
-  background: var(--glass-bg-strong);
-  border-color: var(--border-color);
-  color: var(--text-primary);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-[data-theme='dark'] .backButton:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-[data-theme='dark'] .sectionTitle {
-  color: rgba(255, 255, 255, 0.6);
-}
-
-[data-theme='dark'] .sectionDescription {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-[data-theme='dark'] .settingItem {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-[data-theme='dark'] .settingItem:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
-[data-theme='dark'] .settingDescription {
-  color: rgba(255, 255, 255, 0.6);
-}
-
-[data-theme='dark'] .colorPreview {
-  border: 2px solid rgba(255, 255, 255, 0.2);
-}
-
-/* 同步历史按钮 - 已迁移到 Button 组件，此处保留用于向后兼容 */
-/* 建议使用 Button 组件 variant="primary" */
-.syncHistoryButton {
-  padding: 8px 16px;
-  background: var(--color-primary);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
-
-.syncHistoryButton:hover {
-  background: var(--color-primary-dark);
-  transform: translateY(-1px) scale(1.02);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.syncHistoryButton:active {
-  transform: translateY(0) scale(1);
-}
-
-.syncHistoryButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-/* Spinner - 参考公共样式 common-spinner */
-.spinner {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(0, 0, 0, 0.1);
-  border-top-color: var(--color-primary, #667eea);
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
-  margin-right: 8px;
-  vertical-align: middle;
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-[data-theme='dark'] .spinner {
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-top-color: var(--color-primary, #667eea);
-}
-
-/* 手机端样式 */
-@media screen and (max-width: 768px) {
-  .settingsPanel {
-    width: 100%;
-    transform: translate3d(100%, 0, 0);
-  }
-
-  .settingsButton {
-    width: 40px;
-    height: 40px;
-  }
-
-  .settingsButton .settingsIcon {
-    width: 20px;
-    height: 20px;
-  }
-
-
-  .settingsTitle {
-    font-size: 24px;
-  }
-
-  .subPageTitle {
-    font-size: 20px;
-  }
-
-  .settingsContainer {
-    gap: 0;
-  }
-
-  .settingsSection {
-    padding: 16px;
-    gap: 10px;
-  }
-
-  .settingItem {
-    padding: 16px;
-    border-radius: 14px;
-  }
-
-  .settingText {
-    font-size: 15px;
-  }
-
-  .settingDescription {
-    font-size: 13px;
-  }
-
-  .themeColorPicker {
-    gap: 8px;
-  }
-
-  .colorInput {
-    width: 40px;
-    height: 40px;
-  }
-
-  .colorPreview {
-    width: 32px;
-    height: 32px;
-  }
-
-  .closeButton {
-    width: 32px;
-    height: 32px;
-  }
-
-  .closeIcon {
-    width: 18px;
-    height: 18px;
-  }
-
-  .backButton {
-    padding: 6px;
-  }
-
-  .backIcon {
-    width: 22px;
-    height: 22px;
-  }
-}
-
-/* 超小屏幕优化 */
-@media screen and (max-width: 360px) {
-  .settingsSection {
-    padding: 12px;
-  }
-
-  .settingItem {
-    padding: 14px;
-  }
-
-  .settingText {
-    font-size: 14px;
-  }
-
-  .settingDescription {
-    font-size: 12px;
-  }
-}
-
-/* 网站列表管理页面样式 */
-.dragHandle {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  color: var(--color-primary);
-  cursor: grab;
-  border-radius: 6px;
-  transition: color 0.2s ease, background 0.2s ease;
-}
-
-.dragHandle:hover {
-  color: var(--text-primary);
-  background: rgba(0, 0, 0, 0.05);
-}
-
-.dragHandle:active {
-  cursor: grabbing;
-}
-
-.list {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-right: 4px;
-}
-
-.empty {
-  text-align: center;
-  padding: 40px 20px;
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-
-.item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 12px;
-  padding: 12px 16px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  transition: all 0.2s ease;
-}
-
-.item:hover {
-  background: rgba(255, 255, 255, 0.8);
-  border-color: rgba(0, 0, 0, 0.1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-.itemBody {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-}
-
-.itemInfo {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.itemLabel,
-.itemUrl {
-  font-size: 14px;
-  color: var(--text-primary);
-  cursor: text;
-  padding: 2px 4px;
-  margin: -2px -4px;
-  border-radius: 4px;
-  transition: background 0.2s ease;
-}
-
-.itemLabel {
-  font-weight: 600;
-}
-
-.itemUrl {
-  font-size: 13px;
-  color: var(--text-secondary);
-  word-break: break-all;
-}
-
-.itemLabel:hover,
-.itemUrl:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
-
-.inlineInput {
-  width: 100%;
-  padding: 4px 8px;
-  font-size: 14px;
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid var(--color-primary, #667eea);
-  border-radius: 6px;
-  outline: none;
-  box-sizing: border-box;
-}
-
-.inlineInputLabel {
-  font-weight: 600;
-}
-
-.inlineInputUrl {
-  font-weight: 400;
-  font-size: 13px;
-}
-
-.inlineInput:focus {
-  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
-}
-
-.itemRight {
+.actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
 }
 
-.deleteButton {
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  font-size: 13px;
+.settingsTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.subHeaderTitle {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 抽屉内圆形关闭按钮 */
+.closeButton {
+  width: 34px;
+  height: 34px;
+  background: var(--surface-inset);
+  border: 1px solid transparent;
+  border-radius: 50%;
   cursor: pointer;
-  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.2s var(--ease-standard),
+    color 0.2s var(--ease-standard),
+    transform 0.22s var(--ease-spring);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  padding: 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.deleteButton:hover {
-  background: rgba(239, 68, 68, 0.2);
-  border-color: rgba(239, 68, 68, 0.3);
+.closeButton:hover {
+  background: var(--surface-inset-hover);
+  color: var(--text-primary);
+  transform: scale(1.05);
 }
 
-/* 暗色模式下的网站列表样式 */
-@media (prefers-color-scheme: dark) {
-  .dragHandle:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  .itemLabel:hover,
-  .itemUrl:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  .inlineInput {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: var(--color-primary, #667eea);
-  }
+.closeButton:active {
+  transform: scale(0.94);
 }
 
-/* 手机端网站列表样式 */
+.closeButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.closeIcon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: currentColor;
+  fill: currentColor;
+}
+
+.closeIcon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 子页面返回按钮 */
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin-left: -4px;
+  background: var(--surface-inset);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition:
+    background-color 0.2s var(--ease-standard),
+    color 0.2s var(--ease-standard),
+    transform 0.22s var(--ease-spring);
+  flex-shrink: 0;
+}
+
+.backButton:hover {
+  background: var(--surface-inset-hover);
+  color: var(--color-primary);
+  transform: translateX(-1px);
+}
+
+.backButton:active {
+  transform: scale(0.94);
+}
+
+.backButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.backIcon {
+  width: 21px;
+  height: 21px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  fill: currentColor;
+}
+
+.backIcon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 设置项滚动内容区 */
+.settingsSection {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 20px 28px;
+  background: transparent;
+}
+
+.settingsSection::-webkit-scrollbar {
+  width: 6px;
+}
+
+.settingsSection::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.settingsSection::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: var(--radius-full);
+}
+
+.settingsSection::-webkit-scrollbar-thumb:hover {
+  background: var(--border-color-dark);
+}
+
+.settingsSection.selectOpen {
+  overflow-y: visible;
+  overflow-x: visible;
+}
+
+/* 移动端适配 */
 @media screen and (max-width: 768px) {
-  .list {
-    padding-right: 2px;
+  .settingsPanel {
+    width: 100%;
+    border-left: none;
   }
 
-  .item {
-    padding: 10px 12px;
+  .settingsButton {
+    width: 2.125rem;
+    height: 2.125rem;
   }
 
-  .itemBody {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
+  .settingsIcon {
+    width: 1.1rem;
+    height: 1.1rem;
   }
 
-  .itemInfo {
-    flex: 1;
-    min-width: 0;
+  .settingsHeader {
+    height: 56px;
+    padding: 0 16px;
   }
 
-  .itemRight {
-    flex-shrink: 0;
+  .settingsTitle {
+    font-size: 18px;
   }
 
-  .deleteButton {
-    padding: 4px 10px;
-    font-size: 12px;
+  .subHeaderTitle {
+    font-size: 16px;
+  }
+
+  .settingsSection {
+    padding: 14px 16px 24px;
+    gap: 10px;
+  }
+}
+
+@media screen and (max-width: 360px) {
+  .settingsSection {
+    padding: 12px;
   }
 }

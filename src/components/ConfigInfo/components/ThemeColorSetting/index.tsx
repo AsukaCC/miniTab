@@ -2,6 +2,7 @@ import React from 'react';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { setThemeColor } from '../../../../store';
 import { useI18n } from '../../../../hooks/useI18n';
+import { applyThemeColorVariables } from '../../../../utils/initTheme';
 import styles from './index.module.css';
 
 const ThemeColorSetting: React.FC = () => {
@@ -11,20 +12,20 @@ const ThemeColorSetting: React.FC = () => {
 
   const handleThemeColorChange = (color: string) => {
     dispatch(setThemeColor(color));
-    // 使用 requestAnimationFrame 优化 CSS 变量更新，避免阻塞 UI
     requestAnimationFrame(() => {
-      document.documentElement.style.setProperty('--color-primary', color);
+      applyThemeColorVariables(color);
     });
   };
 
   return (
-    <div className={styles.settingItem}>
-      <label className={styles.settingLabel}>
-        <span className={styles.settingText}>{t('settings_themeColor')}</span>
-        <span className={styles.settingDescription}>{t('settings_themeColorDescription')}</span>
+    <div className="common-setting-card">
+      <label className="common-setting-label" htmlFor="themeColorInput">
+        <span className="common-setting-title">{t('settings_themeColor')}</span>
+        <span className="common-setting-desc">{t('settings_themeColorDescription')}</span>
       </label>
       <div className={styles.themeColorPicker}>
         <input
+          id="themeColorInput"
           type="color"
           value={themeColor || '#667eea'}
           onChange={(e) => handleThemeColorChange(e.target.value)}

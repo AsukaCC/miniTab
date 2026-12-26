@@ -14,7 +14,6 @@ const LanguageSetting: React.FC<LanguageSettingProps> = ({ onSelectOpenChange })
   const { t, language } = useI18n();
   const [isSelectOpen, setIsSelectOpen] = useState(false);
 
-  // 语言选项
   const languageOptions: SelectOption[] = [
     { value: 'zh-CN', label: t('settings_languageZhCN') },
     { value: 'en-US', label: t('settings_languageEnUS') },
@@ -30,16 +29,19 @@ const LanguageSetting: React.FC<LanguageSettingProps> = ({ onSelectOpenChange })
     onSelectOpenChange?.(isOpen);
   };
 
-  // 获取当前语言的显示名称
   const currentLanguageLabel =
     languageOptions.find((opt) => opt.value === language)?.label || language;
 
   return (
-    <div className={`${styles.settingItem} ${styles.settingItemWithSelect} ${isSelectOpen ? styles.selectOpen : ''}`}>
-      <label className={styles.settingLabel}>
-        <span className={styles.settingText}>{t('settings_language')}</span>
-        <span className={styles.settingDescription}>{currentLanguageLabel}</span>
-      </label>
+    <div
+      className={`common-setting-card ${styles.settingItemWithSelect} ${
+        isSelectOpen ? styles.selectOpen : ''
+      }`}
+    >
+      <div className="common-setting-label">
+        <span className="common-setting-title">{t('settings_language')}</span>
+        <span className="common-setting-desc">{currentLanguageLabel}</span>
+      </div>
       <Select
         value={language}
         onChange={handleLanguageChange}
